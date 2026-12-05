@@ -2,7 +2,7 @@
 
 Le classi da cercare sono quelle del catalogo con "soglia_ricerca" (si usano i disegni) o "soglia_ritaglio"
 (si usano i ritagli veri in data/crops). Di norma si guardano solo le immagini appena etichettate; quando compare
-un ritaglio nuovo, quella classe viene cercata in tutte.   python correggi.py
+un ritaglio nuovo, quella classe viene cercata in tutte.   python fix_labels.py
 """
 import json
 import os

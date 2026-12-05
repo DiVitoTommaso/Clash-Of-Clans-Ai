@@ -1,7 +1,7 @@
 """Scarica i disegni che mancano (per esempio i livelli nuovi) per le cartelle indicate nel catalogo.
 
 Fonte: il pacchetto pubblico chiefpansancolt/clash-of-clans-data. Il generatore usa poi da solo gli ultimi livelli.
-python aggiorna_disegni.py [--prova]     con --prova elenca soltanto
+python update_sprites.py [--prova]     con --prova elenca soltanto
 """
 import json
 import sys

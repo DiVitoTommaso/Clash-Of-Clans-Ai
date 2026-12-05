@@ -1,6 +1,6 @@
 /* Pianificatore d'attacco da riga di comando (la stessa ricerca gira anche nel browser: vedi plan-worker.js
    e la pagina /trissa). Logica condivisa in engine/plan.js.
-   Uso:  node sim/pianifica.js esercito.json villaggio.json [generazioni] [popolazione]
+   Uso:  node sim/plan_cli.js esercito.json villaggio.json [generazioni] [popolazione]
    esercito.json: [{"tipo":"truppa","id":"dragon","conteggio":10}, {"tipo":"eroe","id":"archer-queen"}, ...]
    villaggio.json: {"villaggio": {"objects":[...]}, "municipio": {"attacco":19,"difesa":19}} */
 'use strict';
@@ -61,7 +61,7 @@ if (isMainThread && require.main === module) {
   require('./engine/plan.js');
   const [, , armyFile, villageFile, gens, pop] = process.argv;
   if (!armyFile || !villageFile) {
-    console.log('uso: node sim/pianifica.js esercito.json villaggio.json [generazioni] [popolazione]');
+    console.log('uso: node sim/plan_cli.js esercito.json villaggio.json [generazioni] [popolazione]');
     process.exit(1);
   }
   const groupsIn = JSON.parse(fs.readFileSync(armyFile, 'utf8'));

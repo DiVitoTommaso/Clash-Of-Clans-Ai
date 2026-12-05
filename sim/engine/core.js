@@ -1,5 +1,5 @@
 /* Nucleo del motore: battaglia, entità, stati, danni. Deterministico, passo DT, coordinate in celle.
-   I valori vengono da SIM_DB (sim/build_db.py); le regole di comportamento sono descritte in sim/FEDELTA.md. */
+   I valori vengono da SIM_DB (sim/build_db.py); le regole di comportamento sono descritte in sim/FIDELITY.md. */
 (function (S) {
   'use strict';
 
@@ -52,7 +52,7 @@
   };
 
   class Battle {
-    /* layout: {objects: [{type, x, y, level?, variant?}]}; options: vedi README in sim/FEDELTA.md */
+    /* layout: {objects: [{type, x, y, level?, variant?}]}; options: vedi README in sim/FIDELITY.md */
     constructor(layout, db, options = {}) {
       if (typeof options === 'number') options = {attackerTH: options, defenderTH: options};
       this.db = db;

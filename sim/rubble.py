@@ -1,6 +1,6 @@
 """Dal video di un replay ricava quali edifici cadono e quando.
 
-  python -E sim/macerie.py sim/replay/replay-1.json registrazioni/<cartella> griglia.json primo_secondo [controllo.png]
+  python -E sim/rubble.py sim/replay/replay-1.json registrazioni/<cartella> griglia.json primo_secondo [controllo.png]
 
 griglia.json è il risultato del riconoscitore sul fotogramma di partenza (con "quad" e "offset"). Per ogni edificio
 si confronta il suo riquadro con quello iniziale guardando i contorni (resiste alle tinte degli incantesimi). Il

@@ -1,6 +1,6 @@
 """Ritaglia un edificio da uno screenshot vero, per le novità i cui disegni non somigliano a quelli in gioco.
 
-python ritaglia.py CLASSE immagine.jpg "x,y x,y x,y ..." [--cella pixel]
+python crop.py CLASSE immagine.jpg "x,y x,y x,y ..." [--cella pixel]
 I punti sono il contorno dell'edificio in pixel dell'immagine. La larghezza di una cella si stima con il
 riconoscitore (o si indica con --cella). Il risultato va in data/crops/<classe>_<immagine>.png: il generatore lo
 usa subito e al giro successivo l'edificio viene cercato in tutte le immagini (serve "soglia_ritaglio" nel

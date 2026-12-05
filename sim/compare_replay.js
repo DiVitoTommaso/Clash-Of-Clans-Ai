@@ -1,10 +1,10 @@
 /* Rifà nel simulatore un attacco trascritto da un replay (sim/replay/*.json) e confronta la distruzione
-   secondo per secondo.   node sim/confronta_replay.js [--robusto]
-   --robusto ripete l'attacco 60 volte facendo variare ciò che non si conosce (vedi robusto.js). */
+   secondo per secondo.   node sim/compare_replay.js [--robusto]
+   --robusto ripete l'attacco 60 volte facendo variare ciò che non si conosce (vedi robust.js). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./engine.js'), DB = require('./db.js');
-const {evaluate, percentile, CASTLES} = require('./robusto.js');
+const {evaluate, percentile, CASTLES} = require('./robust.js');
 
 // a.id o a.livello possono essere un array di alternative quando la truppa letta dal replay non è certa
 // (es. icona troppo piccola per essere sicuri): pick(opzioni) ne sceglie una, diversa a ogni prova "robusta".

@@ -137,7 +137,7 @@ Il wiki Fandom rifiuta l'accesso automatico: si usa solo ciò che l'utente apre 
 
 ## Verifica del 30 novembre 2026 (sera): le 11 unità senza parametri
 
-`mancanti.txt` non vuol dire "statistiche mancanti": vuol dire che coc.guide (fermo al 25/11/2024) non ha il
+`missing.txt` non vuol dire "statistiche mancanti": vuol dire che coc.guide (fermo al 25/11/2024) non ha il
 comportamento di quell'unità, perché è più recente. Vita, danni, velocità e portate per queste 11 unità
 **arrivano già correttamente** da `raw/` (pkg/king, aggiornati) e sono finiti in `db.js` da soli, prima ancora di
 questa verifica.
@@ -239,7 +239,7 @@ confermabile.**
 - Repository di server non ufficiali trovati (Ultrapowa Clash Server, JavaClash) implementano il protocollo di
   rete per client vecchi, non la logica di battaglia: nessuna formula di percorso o bersaglio dentro.
 
-Non toccare le voci "stimato" in `FEDELTA.md` per questo: nessun risultato qui sale sopra quello che c'è già.
+Non toccare le voci "stimato" in `FIDELITY.md` per questo: nessun risultato qui sale sopra quello che c'è già.
 Serve solo a non ripetere la stessa ricerca in futuro.
 
 ## Rivalidazione delle 12 difese create (30/11/2026, notte): trovati errori veri
@@ -439,10 +439,10 @@ bersaglio di prova esattamente su una delle quattro diagonali (altrimenti, con l
 
 ## Note
 
-Lo stato del motore è in `FEDELTA.md` (la colonna "Nel simulatore" delle sezioni precedenti risale alla prima
+Lo stato del motore è in `FIDELITY.md` (la colonna "Nel simulatore" delle sezioni precedenti risale alla prima
 raccolta).
 
 ## Cosa serve per avvicinarsi davvero
 
 Le regole di percorso, scelta del bersaglio e tempi non si trovano pubblicate: si ricavano solo **confrontando
-con attacchi registrati** (vedi `FEDELTA.md`). Numeri di vita, danni e raggi sono invece in gran parte noti.
+con attacchi registrati** (vedi `FIDELITY.md`). Numeri di vita, danni e raggi sono invece in gran parte noti.

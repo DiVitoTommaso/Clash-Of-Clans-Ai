@@ -1,8 +1,8 @@
 """Registra la finestra del gioco (solo lettura dello schermo: non clicca e non invia nulla al gioco).
 
-  python -E sim/registra.py                    cerca una finestra "BlueStacks" e registra finché non si ferma
-  python -E sim/registra.py --elenco           mostra i titoli delle finestre aperte che contengono il testo cercato
-  python -E sim/registra.py --ferma            ferma la registrazione in corso
+  python -E sim/record.py                    cerca una finestra "BlueStacks" e registra finché non si ferma
+  python -E sim/record.py --elenco           mostra i titoli delle finestre aperte che contengono il testo cercato
+  python -E sim/record.py --ferma            ferma la registrazione in corso
 Opzioni: --finestra TESTO  --fps 10  --massimo 900 (secondi)
 
 I fotogrammi vanno in registrazioni/<data-ora>/ con l'istante di ognuno in tempi.csv, tutto in locale.

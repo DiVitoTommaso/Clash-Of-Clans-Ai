@@ -1,4 +1,4 @@
-"""Server locale: serve le pagine e riconosce gli screenshot.  python -E ml/serve.py [porta] [--open] [--mappa]"""
+"""Server locale: serve le pagine e riconosce gli screenshot.  python -E ml/serve.py [porta] [--open] [--map]"""
 import hashlib
 import io
 import json
@@ -47,17 +47,17 @@ class Handler(BaseHTTPRequestHandler):
         return self.headers.get('Host', '').split(':')[0] in ('127.0.0.1', 'localhost')
 
     def do_GET(self):
-        pages = {'/': 'mappa.html', '/mappa': 'mappa.html', '/mappa.html': 'mappa.html'}
+        pages = {'/': 'map.html', '/map': 'map.html', '/map.html': 'map.html'}
         page = pages.get(self.path.split('?')[0])
         if self.local() and page:
             return self.reply(200, (ROOT / page).read_bytes(), 'text/html; charset=utf-8')
         name = self.path.split('?')[0].removeprefix('/img/')
         if self.local() and self.path.startswith('/img/') and re.fullmatch(r'[\w-]+\.(jpg|png)', name) and (ROOT / 'img' / name).is_file():
             return self.reply(200, (ROOT / 'img' / name).read_bytes(), 'image/png' if name.endswith('png') else 'image/jpeg')
-        if self.local() and self.path == '/catalogo.json':
-            return self.reply(200, (ROOT / 'ml' / 'catalogo.json').read_bytes())
-        # simulatore di attacco: la pagina e i soli file che le servono
-        if self.local() and self.path.split('?')[0] in ('/simulatore', '/sim/index.html'):
+        if self.local() and self.path == '/catalog.json':
+            return self.reply(200, (ROOT / 'ml' / 'catalog.json').read_bytes())
+        # attack simulator: the page and only the files it needs
+        if self.local() and self.path.split('?')[0] in ('/simulator', '/sim/index.html'):
             return self.reply(200, (ROOT / 'sim' / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         # pianificatore "trissa": carica, rileva e indentifica esercito e settori nel browser (plan-worker.js)
         if self.local() and self.path.split('?')[0] in ('/trissa', '/sim/trissa.html'):
@@ -106,5 +106,5 @@ if __name__ == '__main__':
     url = f'http://127.0.0.1:{PORT}/'
     print(f'Aperto su {url}  (Ctrl+C per chiudere)', flush=True)
     if '--open' in sys.argv:
-        webbrowser.open(url + ('mappa' if '--mappa' in sys.argv else ''))
+        webbrowser.open(url + ('map' if '--map' in sys.argv else ''))
     server.serve_forever()

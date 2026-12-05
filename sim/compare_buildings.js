@@ -1,12 +1,12 @@
 /* Confronta quali edifici cadono (e quando) nel gioco e nel simulatore, e quali eroi restano vivi.
-     node sim/confronta_edifici.js [--robusto] [--json file]
-   Servono i "caduti" nel file del replay (sim/macerie.py). Con --robusto ogni edificio ha anche la frequenza con cui
-   cade nel simulatore su 60 ripetizioni (vedi robusto.js). */
+     node sim/compare_buildings.js [--robusto] [--json file]
+   Servono i "caduti" nel file del replay (sim/rubble.py). Con --robusto ogni edificio ha anche la frequenza con cui
+   cade nel simulatore su 60 ripetizioni (vedi robust.js). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./engine.js'), DB = require('./db.js');
-const {evaluate, CASTLES} = require('./robusto.js');
-const {play, load} = require('./confronta_replay.js');
+const {evaluate, CASTLES} = require('./robust.js');
+const {play, load} = require('./compare_replay.js');
 
 // negli edifici del motore il codice è "code" e l'angolo è left/top; nei dati del video type, x, y
 const key = o => o.code ? `${o.code} ${o.left},${o.top}` : `${o.type} ${o.x},${o.y}`;

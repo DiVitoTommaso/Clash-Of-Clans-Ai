@@ -15,9 +15,9 @@ CROP, STRIDE = 384, 4
 # larghezze misurate su screenshot veri, diverse da quella della classe
 REAL_TILE = 48.3   # larghezza di una cella nello screenshot da cui vengono i ritagli
 
-# Edifici, lati, larghezze dei disegni, limiti: tutto sta in catalogo.json (vedi AGGIORNARE.md).
+# Edifici, lati, larghezze dei disegni, limiti: tutto sta in catalog.json (vedi UPDATING.md).
 # L'ordine delle voci è quello dei canali della rete: le novità si aggiungono in fondo.
-CATALOG = json.loads((Path(__file__).with_name('catalogo.json')).read_text(encoding='utf-8'))
+CATALOG = json.loads((Path(__file__).with_name('catalog.json')).read_text(encoding='utf-8'))
 # codice: (lato in celle, fattore larghezza sprite / larghezza base, cartelle in SPR)
 CLASSES = {e['codice']: (e['lato'], e['larghezza'], e['cartelle']) for e in CATALOG}
 # disegni fuori dal pacchetto principale: cartella in data -> {nome file: classe}

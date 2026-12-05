@@ -3,7 +3,7 @@
 Misure: muri tracciati a mano; edifici e muri delle schermate di gioco etichettate (data/cocvision); edifici unici
 sugli screenshot mai usati; torri spinate e caserme delle squadre sicure sulle basi TH19 di data/mai_viste.
 Il rilevatore nuovo passa solo se non peggiora; il modello dei muri nuovo solo se fa meglio sui muri.
-python confronta.py rapporto.json
+python compare.py rapporto.json
 """
 import json
 import sys

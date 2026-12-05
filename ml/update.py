@@ -1,10 +1,10 @@
 """Aggiorna il riconoscimento con un solo comando (da questo computer, il lavoro lo fa il PC con la GPU).
 
-python ml/aggiorna.py                 manda codice, catalogo e ritagli, avvia il giro, aspetta e raccoglie
-python ml/aggiorna.py invia           solo invio di codice, catalogo e ritagli
-python ml/aggiorna.py avvia           solo invio e avvio (poi si può spegnere questo computer)
-python ml/aggiorna.py stato           ultime righe del registro
-python ml/aggiorna.py raccogli        a giro finito: scarica il rapporto e attiva i modelli nuovi se promossi
+python ml/update.py                 manda codice, catalogo e ritagli, avvia il giro, aspetta e raccoglie
+python ml/update.py invia           solo invio di codice, catalogo e ritagli
+python ml/update.py avvia           solo invio e avvio (poi si può spegnere questo computer)
+python ml/update.py stato           ultime righe del registro
+python ml/update.py raccogli        a giro finito: scarica il rapporto e attiva i modelli nuovi se promossi
 Opzioni: --minuti N (rilevatore, 100)  --minuti-muri N (45; 0 per non rifare i muri)
 Collegamento al PC in ml/pc.json.
 """
@@ -47,7 +47,7 @@ def status():
 def send():
     """Codice, catalogo, ritagli e immagini di prova nuove nel volume del PC."""
     if status().startswith('running'):
-        raise SystemExit('un giro è già in corso: python ml/aggiorna.py stato')
+        raise SystemExit('un giro è già in corso: python ml/update.py stato')
     with tempfile.TemporaryDirectory() as tmp:
         archive = Path(tmp) / 'giro.tar'
         with tarfile.open(archive, 'w') as tar:
@@ -80,7 +80,7 @@ def wait():
             return state
         failures = 0 if state else failures + 1
         if failures >= 10:
-            raise SystemExit('PC o Docker non raggiungibile; più tardi: python ml/aggiorna.py raccogli')
+            raise SystemExit('PC o Docker non raggiungibile; più tardi: python ml/update.py raccogli')
         time.sleep(300)
 
 

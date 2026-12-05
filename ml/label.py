@@ -3,7 +3,7 @@
 Edifici e trappole vengono dall'unione del modello in uso e di quello precedente, con le quantità massime del
 gioco. I muri vengono dal sistema migliore disponibile (modello in uso più modello a celle): sicuri sopra
 NET_SURE, dubbi (ignorati) tra NET_ASK e NET_SURE. Le etichette già presenti, comprese quelle corrette a mano,
-non si toccano. Le immagini di prova non vengono mai lette.   python etichetta.py [massimo di immagini nuove]
+non si toccano. Le immagini di prova non vengono mai lette.   python label.py [massimo di immagini nuove]
 """
 import json
 import random

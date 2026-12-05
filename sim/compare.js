@@ -1,5 +1,5 @@
 /* Rifà nel simulatore le prove registrate dal gioco vero (sim/prove/*.json) e mette a confronto i tempi.
-   node sim/confronta.js */
+   node sim/compare.js */
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./engine.js'), DB = require('./db.js');

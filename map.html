@@ -218,7 +218,7 @@ const TYPES = {
   FC: ['Torre petardo', 3], PK: ['Torre spinata', 3], GU: ['Santuario del guardiano', 3], SB: ['Caserma delle squadre', 4],
 };
 // le voci nuove del catalogo compaiono senza toccare questa pagina
-fetch('/catalogo.json').then(r => r.json()).then(list => { list.forEach(e => TYPES[e.codice] ??= [e.nome, e.lato]); refreshEditTypes(); }).catch(() => {});
+fetch('/catalog.json').then(r => r.json()).then(list => { list.forEach(e => TYPES[e.codice] ??= [e.nome, e.lato]); refreshEditTypes(); }).catch(() => {});
 
 // striscia di icone di cosa si può inserire in modalità "Modifica": ricostruita anche quando arriva il catalogo
 let editType = 'CN';

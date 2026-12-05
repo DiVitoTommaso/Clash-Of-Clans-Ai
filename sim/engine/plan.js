@@ -1,4 +1,4 @@
-/* Pianificatore d'attacco: logica condivisa fra Node (sim/pianifica.js, riga di comando) e il browser
+/* Pianificatore d'attacco: logica condivisa fra Node (sim/plan_cli.js, riga di comando) e il browser
    (sim/plan-worker.js, pagina /trissa). Nessuna rete allenata: il "piano" è trovato cercando (algoritmo
    evolutivo) usando il motore stesso come giudice, nelle condizioni più dure (modificatore "esports",
    livelli delle truppe al massimo o un livello sotto, castello del clan sconosciuto quindi vuoto).

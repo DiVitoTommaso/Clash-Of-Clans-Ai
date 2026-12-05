@@ -35,7 +35,7 @@ UNIQUE = {e['codice'] for e in CATALOG if e.get('unico')}
 ALTERNATIVE = .12   # sicurezza minima per ripiegare sulla seconda classe quando la prima è al completo
 
 
-# quantità massima di ogni oggetto in un villaggio (catalogo.json, campo "limite")
+# quantità massima di ogni oggetto in un villaggio (catalog.json, campo "limite")
 CAPS = {e['codice']: e['limite'] for e in CATALOG if e.get('limite')}
 
 

@@ -1,6 +1,6 @@
 /* Web Worker: carica motore, dati e logica di pianificazione, poi valuta i piani che riceve.
    Uno di questi gira per ogni core del browser (vedi trissa.html): è l'equivalente, lato browser,
-   dei worker_threads di pianifica.js lato Node. */
+   dei worker_threads di plan_cli.js lato Node. */
 importScripts('/sim/db.js', '/sim/engine/core.js', '/sim/engine/path.js', '/sim/engine/units.js',
   '/sim/engine/defenses.js', '/sim/engine/spells.js', '/sim/engine/heroes.js', '/sim/engine/crafted.js', '/sim/engine/plan.js');
 

@@ -389,7 +389,7 @@ BUILDINGS = {
     'HH': ('army-buildings/hero-hall', None), 'HU': ('other/helper-hut', None), 'HB': (None, None), 'FC': (None, None),
     'PK': (None, None), 'GU': (None, None), 'SB': (None, None),
 }
-SIZES = {e['codice']: (e['lato'], e['nome']) for e in read(HERE.parent / 'ml' / 'catalogo.json')}
+SIZES = {e['codice']: (e['lato'], e['nome']) for e in read(HERE.parent / 'ml' / 'catalog.json')}
 CATEGORY = {'TH': 'townhall', 'CC': 'castle', 'W': 'wall', 'GM': 'resource', 'GS': 'resource', 'EC': 'resource',
             'ES': 'resource', 'DD': 'resource', 'DS': 'resource'}
 DEFENSES = {'CN', 'AT', 'MO', 'AD', 'WZ', 'TE', 'BT', 'XB', 'IT', 'AS', 'EA', 'SS', 'ST', 'MN', 'MA', 'RI', 'FS', 'MG',
@@ -613,7 +613,7 @@ def main():
     text = json.dumps(db, ensure_ascii=False, separators=(',', ':'))
     (HERE / 'db.js').write_text('// generato da sim/build_db.py\nconst SIM_DB = ' + text +
                                 ";\nif (typeof module !== 'undefined') module.exports = SIM_DB;\n", encoding='utf-8', newline='\n')
-    (HERE / 'mancanti.txt').write_text('\n'.join(missing) + '\n', encoding='utf-8')
+    (HERE / 'missing.txt').write_text('\n'.join(missing) + '\n', encoding='utf-8')
     print({k: len(v) for k, v in db.items()}, f'| {len(text) / 1024:.0f} KB | senza parametri di gioco: {len(missing)}')
     for m in missing:
         print('  ', m)

@@ -49,7 +49,7 @@
     playing = false; carry = 0; if (!keep) actions = []; pendingReplay = []; shownActions = '';
     $('play').textContent = '▶ Avvia';
     $('notes').textContent = [...battle.notes, battle.unsupported.size ? `Non simulati: ${[...battle.unsupported].join(', ')}` : '',
-      'Simulatore non calibrato su attacchi veri: vedi sim/FEDELTA.md.'].filter(Boolean).join(' · ');
+      'Simulatore non calibrato su attacchi veri: vedi sim/FIDELITY.md.'].filter(Boolean).join(' · ');
     refresh();
   }
 

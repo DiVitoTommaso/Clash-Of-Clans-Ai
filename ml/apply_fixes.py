@@ -1,10 +1,10 @@
 """Applica le correzioni fatte a occhio sui fogli di suspects.py.
 
-correzioni_etichette.json: {"indice": <indice.json di suspects.py>, "correzioni": {"numero": valore}}
+label_corrections.json: {"indice": <indice.json di suspects.py>, "correzioni": {"numero": valore}}
 valore = codice giusto ("BK"), "?" = non giudicabile (né oggetto né sfondo), "x" = non c'è niente.
 Le immagini ricontrollate prendono il prefisso fix_, così l'addestramento le usa più spesso.
-python apply_fixes.py cartella_dei_fogli correzioni_etichette.json [--prova]
-Va lanciato a etichettatura finita, altrimenti etichetta.py riscrive le etichette.
+python apply_fixes.py cartella_dei_fogli label_corrections.json [--prova]
+Va lanciato a etichettatura finita, altrimenti label.py riscrive le etichette.
 """
 import json
 import sys
