@@ -1,0 +1,235 @@
+{
+ "_nota": "Numeri e regole dalle note di rilascio di Supercell: TH19 (16/11/2026), Anime Fury (15/6/2026), TH18 (17/11/2025), bilanciamento ottobre 2026. Dove un valore non e' pubblicato c'e' il campo 'ipotesi'. Aggiunte del 30/11/2026: Yeti, Smasher, Difesa aerea, pipistrelli, Frost Flake (note TH19); Electromite da guide in rete (valori stimati). Dal 30/11/2026 i valori di Frost Flake, santuario e caserma delle squadre vengono dai dati recenti.",
+ "buildings": {
+  "PK": {
+   "category": "defense",
+   "targets": "both",
+   "dataLevels": [
+    {
+     "level": 1,
+     "th": 19,
+     "hp": 5959,
+     "reflectPercent": 6
+    },
+    {
+     "level": 2,
+     "th": 19,
+     "hp": 6363,
+     "reflectPercent": 9
+    }
+   ],
+   "thorns": {
+    "range": 11,
+    "spinUp": 1
+   }
+  },
+  "FC": {
+   "category": "defense",
+   "targets": "both",
+   "dataLevels": [
+    {
+     "level": 1,
+     "th": 19,
+     "hp": 6500,
+     "damagePerShot": 483.84,
+     "splashDamageMax": 365,
+     "splashDamageMin": 190
+    },
+    {
+     "level": 2,
+     "th": 19,
+     "hp": 6700,
+     "damagePerShot": 501.76,
+     "splashDamageMax": 385,
+     "splashDamageMin": 200
+    }
+   ],
+   "modes": {
+    "normal": {
+     "range": 10,
+     "attackSpeed": 1.792,
+     "damageType": "splash",
+     "splashRadius": 1
+    }
+   },
+   "ipotesi": "Corretto il 30/11/2026 dal wiki (pagina aperta dall'utente): non è un colpo singolo più scintille a cono dietro il bersaglio (vecchia ipotesi), ma lo stesso meccanismo dello Scagliaschegge (di cui è la fusione con la Torre arciere): colpo pieno entro 1 cella, poi un cono di 90° da 1 a 5 celle con danno che scende da splashDamageMax a splashDamageMin. Vedi engine/defenses.js (KIND.FC ora 'scatter', non 'splash'). Nessuna zona morta (il wiki lo dice esplicitamente, a differenza dello Scagliaschegge)."
+  },
+  "HB": {
+   "category": "decoration",
+   "dataLevels": [
+    {
+     "level": 1,
+     "th": 1,
+     "hp": 0
+    }
+   ],
+   "ipotesi": "lo stendardo non conta nella distruzione"
+  },
+  "RT": {
+   "revengeThresholds": [
+    5,
+    25,
+    50
+   ]
+  },
+  "AD": {
+   "patchLevels": {
+    "16": {
+     "hp": 2050
+    }
+   }
+  }
+ },
+ "spells": {
+  "heroic-spell": {
+   "id": "heroic-spell",
+   "name": "Heroic Spell",
+   "housing": 2,
+   "radius": 5,
+   "dataLevels": [
+    {
+     "level": 1,
+     "th": 17,
+     "radius": 5,
+     "spellDuration": 9.75,
+     "incomingDamageReduction": 34,
+     "speedIncrease": 5,
+     "speedSlow": 2
+    },
+    {
+     "level": 2,
+     "th": 17,
+     "radius": 5,
+     "spellDuration": 10.75,
+     "incomingDamageReduction": 36,
+     "speedIncrease": 6,
+     "speedSlow": 3
+    },
+    {
+     "level": 3,
+     "th": 18,
+     "radius": 5,
+     "spellDuration": 11.75,
+     "incomingDamageReduction": 38,
+     "speedIncrease": 7,
+     "speedSlow": 3
+    },
+    {
+     "level": 4,
+     "th": 19,
+     "radius": 5,
+     "spellDuration": 12.75,
+     "incomingDamageReduction": 40,
+     "speedIncrease": 8,
+     "speedSlow": 4
+    }
+   ],
+   "ipotesi": "spazio occupato 2"
+  },
+  "bat-spell": {
+   "patchLevels": {
+    "9": {
+     "th": 19,
+     "batsGenerated": 29
+    }
+   }
+  }
+ },
+ "troops": {
+  "yeti": {
+   "yetimites": {
+    "first": 1200
+   }
+  },
+  "super-yeti": {
+   "split": {
+    "id": "Electromite",
+    "count": 20,
+    "distance": 1.0
+   },
+   "yetimites": {
+    "first": 800,
+    "step": 400
+   },
+   "ipotesi": "un Electromite ogni 400 danni (guide), vita e danni presi dallo yetimite"
+  }
+ },
+ "summons": {
+  "Electromite": {
+   "name": "Electromite",
+   "kind": "summon",
+   "housing": 3,
+   "speed": 3.0,
+   "range": 2.0,
+   "every": 1.0,
+   "targets": "both",
+   "jumps": true,
+   "attacks": 1,
+   "projectile": 4.0,
+   "preferMult": 4,
+   "prefer": "defense",
+   "chain": {
+    "range": 3.0,
+    "falloff": 0.2,
+    "delay": 0.128
+   },
+   "numberOfTargets": 3,
+   "dataLevels": [
+    {
+     "level": 1,
+     "th": 1,
+     "hp": 550,
+     "dps": 88,
+     "damagePerShot": 88
+    }
+   ],
+   "ipotesi": "vita, danni, velocità e preferenza come lo yetimite; catena da una guida"
+  },
+  "Golem Secondary": {
+   "patchLevels": {
+    "15": {
+     "hp": 2120,
+     "dps": 24,
+     "damagePerShot": 72
+    }
+   }
+  }
+ },
+ "guardians": {
+  "smasher": {
+   "patchLevels": {
+    "6": {
+     "th": 19,
+     "hp": 17000,
+     "dps": 750,
+     "damagePerShot": 1350
+    },
+    "7": {
+     "th": 19,
+     "hp": 18000,
+     "dps": 800,
+     "damagePerShot": 1440
+    },
+    "8": {
+     "th": 19,
+     "hp": 19000,
+     "dps": 850,
+     "damagePerShot": 1530
+    },
+    "9": {
+     "th": 19,
+     "hp": 20000,
+     "dps": 900,
+     "damagePerShot": 1620
+    },
+    "10": {
+     "th": 19,
+     "hp": 21000,
+     "dps": 950,
+     "damagePerShot": 1710
+    }
+   }
+  }
+ },
+ "equipment": {}
+}

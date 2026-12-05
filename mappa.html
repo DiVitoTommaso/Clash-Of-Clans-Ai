@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mappa isometrica</title>
+<style>
+  :root { --panel: rgba(23, 29, 39, .82); --line: rgba(255, 255, 255, .09); --text: #e8edf4; --muted: #8e9bae; --accent: #5b8cff; --red: #ff4d6d; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.35 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; color: var(--text);
+               background: radial-gradient(120% 90% at 50% 40%, #1b2433 0%, #0d1117 70%); }
+  canvas#map { position: fixed; inset: 0; display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
+  canvas#map.dragging { cursor: grabbing; }
+
+  .glass { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 34px rgba(0, 0, 0, .38); backdrop-filter: blur(14px); }
+
+  nav { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: row; align-items: center; gap: 6px;
+        padding: 8px; border-radius: 18px; z-index: 6; }
+  nav hr { width: 1px; height: 26px; border: 0; border-left: 1px solid var(--line); margin: 0 4px; }
+  .btn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent;
+         color: var(--muted); cursor: pointer; transition: background .15s, color .15s, transform .08s; }
+  .btn:hover { background: rgba(255, 255, 255, .07); color: var(--text); }
+  .btn:active { transform: scale(.94); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #719cff; }
+  .btn[aria-pressed="true"] { background: rgba(91, 140, 255, .2); color: #a9c3ff; box-shadow: inset 0 0 0 1px rgba(91, 140, 255, .55); }
+  #doubts[aria-pressed="true"] { background: rgba(255, 77, 109, .18); color: #ff9bad; box-shadow: inset 0 0 0 1px rgba(255, 77, 109, .55); }
+  .btn:disabled { opacity: .35; pointer-events: none; }
+
+  .tip, #preview { position: absolute; left: 50%; top: calc(100% + 16px); transform: translate(-50%, -4px); opacity: 0; pointer-events: none;
+                   transition: opacity .12s, transform .12s; border-radius: 10px; z-index: 5; }
+  .tip { width: max-content; max-width: 240px; padding: 8px 11px; text-align: left; background: #222b3a; border: 1px solid var(--line);
+         box-shadow: 0 8px 24px rgba(0, 0, 0, .45); color: var(--text); }
+  .tip b { display: block; font-weight: 600; }
+  .tip small { display: block; color: var(--muted); font-size: 12px; }
+  kbd { float: right; margin-left: 12px; padding: 0 5px; font: 11px Consolas, monospace; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; }
+  .btn:hover > .tip, .btn:focus-visible > .tip, #thumb:hover > #preview { opacity: 1; transform: translate(-50%, 0); }
+
+  #thumb { position: relative; width: 44px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #000; cursor: pointer; }
+  #thumb > img:first-child { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; display: block; }
+  #preview { width: min(420px, 60vw); border: 1px solid var(--line); box-shadow: 0 18px 44px rgba(0, 0, 0, .6); }
+
+  .pill { position: fixed; display: flex; align-items: center; gap: 14px; padding: 8px 15px; border-radius: 999px; white-space: nowrap; }
+  #status { top: 76px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 28px); }
+  #status.err { color: #ffb0bd; border-color: rgba(255, 77, 109, .5); }
+  #status.busy::before { content: ''; width: 13px; height: 13px; margin-right: -6px; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff;
+                         border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #stats { right: 14px; bottom: 14px; color: var(--muted); }
+  #stats b { color: var(--text); font-weight: 600; margin-right: 4px; }
+  #stats .red b { color: var(--red); }
+
+  #empty { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 120px)); padding: 34px 28px;
+           text-align: center; border-radius: 22px; border: 2px dashed rgba(255, 255, 255, .16); background: var(--panel); cursor: pointer; color: var(--text); font: inherit; }
+  #empty:hover, body.dragover #empty { border-color: var(--accent); }
+  #empty svg { width: 44px; height: 44px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #empty b { display: block; font-size: 17px; margin: 10px 0 4px; }
+  #empty span { color: var(--muted); }
+  body.dragover::after { content: ''; position: fixed; inset: 8px; border: 2px dashed var(--accent); border-radius: 18px; background: rgba(91, 140, 255, .08); pointer-events: none; }
+  #name { position: fixed; pointer-events: none; padding: 4px 9px; border-radius: 7px; font-size: 12px; }
+
+  #army { position: fixed; left: 14px; bottom: 14px; width: 320px; max-height: calc(100vh - 28px); overflow-y: auto; padding: 14px; border-radius: 16px; }
+  #army h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  #army input[type=number] { width: 48px; background: #0d1117; border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: 3px 5px; font: inherit; }
+  #army .th { display: flex; gap: 8px; align-items: center; margin: 8px 0; color: var(--muted); }
+  #army .th input { width: 42px; }
+
+  .categorie { display: flex; gap: 4px; margin-bottom: 6px; }
+  .categorie button { flex: 1; padding: 5px 2px; font-size: 11px; border-radius: 7px; border: 1px solid var(--line); background: transparent;
+                       color: var(--muted); cursor: pointer; font: inherit; }
+  .categorie button.sel { background: rgba(91, 140, 255, .2); border-color: var(--accent); color: #a9c3ff; }
+
+  #armyPicker { display: flex; flex-wrap: wrap; gap: 5px; max-height: 148px; overflow-y: auto; margin-bottom: 10px; padding: 2px; }
+  .armyIcon { position: relative; flex: 0 0 auto; width: 42px; height: 42px; padding: 0; border: 1px solid transparent; border-radius: 9px;
+              background: rgba(255, 255, 255, .04); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+  .armyIcon:hover { background: rgba(255, 255, 255, .09); border-color: var(--accent); }
+  .armyIcon img { max-width: 32px; max-height: 32px; object-fit: contain; }
+  .armyIcon.noicon span { display: block; font-size: 9px; color: var(--muted); line-height: 1.1; text-align: center; padding: 0 2px; }
+  .armyIcon:not(.noicon) span { display: none; }
+
+  #armyRows { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+  .armyRow { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; background: rgba(255, 255, 255, .03); user-select: none; }
+  .armyRow.sel { background: rgba(91, 140, 255, .18); box-shadow: inset 0 0 0 1px rgba(91, 140, 255, .5); }
+  .armyRow img { width: 28px; height: 28px; object-fit: contain; flex: 0 0 auto; }
+  .armyRow .nome { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .armyRow button.togli { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; flex: 0 0 auto; }
+  .armyRow button.togli:hover { color: var(--red); }
+  #armyEmpty { font-size: 12px; color: var(--muted); padding: 6px 2px; }
+
+  .azioni { display: flex; gap: 6px; margin-top: 10px; }
+  .azioni button { flex: 1; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--text); cursor: pointer; font: inherit; }
+  .azioni button.primary { background: var(--accent); border-color: var(--accent); }
+  .azioni button:disabled { opacity: .4; cursor: default; }
+  .esito { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .esito b { color: var(--text); }
+
+  #editPanel { position: fixed; top: 130px; left: 50%; transform: translateX(-50%); padding: 8px; border-radius: 16px; max-width: min(720px, calc(100vw - 28px)); }
+  #editTypes { display: flex; gap: 5px; overflow-x: auto; max-width: 100%; scrollbar-width: thin; padding-bottom: 2px; }
+  .editIcon { position: relative; flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border: 1px solid transparent; border-radius: 10px;
+              background: rgba(255, 255, 255, .04); cursor: pointer; display: grid; place-items: center; }
+  .editIcon:hover { background: rgba(255, 255, 255, .09); }
+  .editIcon.sel { border-color: var(--accent); background: rgba(91, 140, 255, .2); box-shadow: inset 0 0 0 1px rgba(91, 140, 255, .55); }
+  .editIcon img { max-width: 30px; max-height: 30px; object-fit: contain; }
+  .editIcon span { position: absolute; bottom: 1px; right: 2px; font-size: 8px; color: var(--muted); letter-spacing: .02em; }
+  .editIcon.sel span { color: #a9c3ff; }
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<nav class="glass" aria-label="Comandi">
+  <button class="btn primary" id="open" aria-label="Carica screenshot">
+    <svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.500 12 4l4.5 4.500"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+    <span class="tip"><kbd>O</kbd><b>Carica screenshot</b><small>Anche con Ctrl+V o trascinando il file</small></span>
+  </button>
+  <button id="thumb" hidden aria-label="Screenshot caricato"><img alt=""><img id="preview" alt="Screenshot caricato"></button>
+  <hr>
+  <button class="btn" id="attack" aria-pressed="false" aria-label="Schermata d'attacco">
+    <svg viewBox="0 0 24 24"><path d="M14.500 17.500 3 6V3h3l11.500 11.500M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.500 6.500 18 3h3v3l-3.500 3.500M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>
+    <span class="tip"><kbd>A</kbd><b>Schermata d'attacco</b><small>Accendi se lo screenshot è di un attacco: niente trappole nascoste</small></span>
+  </button>
+  <button class="btn" id="traps" aria-pressed="true" aria-label="Mostra trappole">
+    <svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="7"/><path d="m15 9 2.500-2.500M19 5l1.500-1.500M16.500 2.500l.5 1.500M21.500 7.500 20 7"/></svg>
+    <span class="tip"><kbd>T</kbd><b>Trappole</b><small>Mostra o nasconde le trappole</small></span>
+  </button>
+  <button class="btn" id="doubts" aria-pressed="false" aria-label="Zone incerte">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.200a2.600 2.600 0 0 1 5 .9c0 1.700-2.500 2.100-2.500 3.700"/><path d="M12 17.200h.01"/></svg>
+    <span class="tip"><kbd>U</kbd><b>Zone incerte</b><small>In rosso dove il modello non è sicuro. Clic su un "?": conferma o mette un muro. Tasto destro: vuoto</small></span>
+  </button>
+  <button class="btn" id="edit" disabled aria-pressed="false" aria-label="Modifica edifici">
+    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.500 3.500a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span class="tip"><kbd>M</kbd><b>Modifica</b><small>Clic su vuoto: inserisce · trascina un edificio: sposta · tasto destro: elimina</small></span>
+  </button>
+  <button class="btn" id="undo" disabled aria-label="Annulla">
+    <svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/></svg>
+    <span class="tip"><kbd>Z</kbd><b>Annulla</b><small>Torna indietro di una compilazione</small></span>
+  </button>
+  <hr>
+  <button class="btn" id="fit" aria-label="Centra la mappa">
+    <svg viewBox="0 0 24 24"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="2.500"/></svg>
+    <span class="tip"><kbd>F</kbd><b>Centra</b><small>Anche con doppio clic sulla mappa</small></span>
+  </button>
+  <button class="btn" id="save" disabled aria-label="Salva immagine">
+    <svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500"/><path d="M5 20h14"/></svg>
+    <span class="tip"><kbd>S</kbd><b>Salva PNG</b><small>L'intera mappa, con le opzioni scelte</small></span>
+  </button>
+  <hr>
+  <button class="btn" id="armyToggle" disabled aria-pressed="false" aria-label="Esercito e pianificazione">
+    <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 4.500 3.500 7.500 8 9 4.500-1.500 8-4.500 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
+    <span class="tip"><kbd>E</kbd><b>Esercito</b><small>Scrivi l'esercito e cerca il piano per trissare</small></span>
+  </button>
+</nav>
+
+<div id="army" class="glass" hidden>
+  <h2>Municipio</h2>
+  <div class="th">Attacco <input type="number" id="thAttacco" value="19" min="1" max="19"> Difesa <input type="number" id="thDifesa" value="19" min="1" max="19"></div>
+  <h2>Esercito</h2>
+  <div class="categorie">
+    <button type="button" class="cat sel" data-cat="truppa">Truppe</button>
+    <button type="button" class="cat" data-cat="eroe">Eroi</button>
+    <button type="button" class="cat" data-cat="incantesimo">Incant.</button>
+    <button type="button" class="cat" data-cat="assedio">Assedio</button>
+  </div>
+  <div id="armyPicker"></div>
+  <div id="armyRows"></div>
+  <div id="armyEmpty">Clic su un'icona qui sopra per aggiungerla.</div>
+  <div class="azioni">
+    <button class="primary" id="armyRun">Trissa!</button>
+    <button id="armyStop" disabled>Ferma</button>
+  </div>
+  <div class="esito" id="armyEsito"></div>
+</div>
+
+<div id="editPanel" class="glass" hidden>
+  <div id="editTypes"></div>
+</div>
+
+<button id="empty" class="glass">
+  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 5.500-5 3.500 3 3-2.500 4 4"/></svg>
+  <b>Trascina qui uno screenshot</b><span>oppure clicca per sceglierlo, o incolla con Ctrl+V</span>
+</button>
+<div id="status" class="pill glass" hidden></div>
+<div id="stats" class="pill glass" hidden></div>
+<div id="name" class="glass" hidden></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script src="icons/icons.js"></script>
+<script src="/sim/db.js"></script>
+<script src="/sim/engine/core.js"></script>
+<script src="/sim/engine/path.js"></script>
+<script src="/sim/engine/units.js"></script>
+<script src="/sim/engine/defenses.js"></script>
+<script src="/sim/engine/spells.js"></script>
+<script src="/sim/engine/heroes.js"></script>
+<script src="/sim/engine/crafted.js"></script>
+<script src="/sim/engine/plan.js"></script>
+<script src="/sim/trissa.js"></script>
+<script>
+'use strict';
+const GRID = 44, TW = 64, TH = 48;      // rombo di una cella, in unità della mappa
+
+// codice: [nome, lato in celle]
+const TYPES = {
+  TH: ['Municipio', 4], CC: ['Castello del clan', 3], W: ['Muro', 1], CN: ['Cannone', 3], AT: ['Torre arciere', 3],
+  MO: ['Mortaio', 3], AD: ['Difesa aerea', 3], WZ: ['Torre stregone', 3], TE: ['Tesla nascosta', 2], BT: ['Torre bombe', 3],
+  XB: ['Arco X', 3], IT: ['Torre infernale', 2], AS: ['Soffiatore', 2], EA: ['Artiglieria aquila', 4], SS: ['Scagliaschegge', 3],
+  ST: ['Torre incantesimi', 2], MN: ['Monolito', 3], MA: ['Torre multi-arciere', 3], RI: ['Cannone a rimbalzo', 3],
+  FS: ['Sputafuoco', 3], MG: ['Torre multi-ingranaggio', 3], SW: ['Super torre stregone', 3], RT: ['Torre della vendetta', 3],
+  CS: ['Difesa creata', 3], GM: ['Miniera oro', 3], GS: ['Deposito oro', 3], EC: ['Estrattore elisir', 3], ES: ['Deposito elisir', 3],
+  DD: ['Trivella nero', 3], DS: ['Deposito nero', 3], AC: ['Accampamento', 4], BK: ['Caserma', 3], DB: ['Caserma nera', 3],
+  LB: ['Laboratorio', 3], SF: ['Fabbrica incantesimi', 3], DF: ['Fabbrica incantesimi oscuri', 3], WS: ['Officina', 4],
+  PH: ['Casa dei famigli', 3], BS: ['Fabbro', 3], HH: ['Sala degli eroi', 4], HB: ['Stendardo eroe', 2], BH: ['Capanna costruttore', 2],
+  HU: ['Capanna aiutanti', 2], BM: ['Bomba', 1], SP: ['Trappola a molla', 1], GB: ['Bomba gigante', 2], AB: ['Bomba aerea', 1],
+  SM: ['Mina cercatrice', 1], SK: ['Trappola scheletrica', 1], TN: ['Trappola tornado', 1], GG: ['Giga bomba', 2],
+  FC: ['Torre petardo', 3], PK: ['Torre spinata', 3], GU: ['Santuario del guardiano', 3], SB: ['Caserma delle squadre', 4],
+};
+// le voci nuove del catalogo compaiono senza toccare questa pagina
+fetch('/catalogo.json').then(r => r.json()).then(list => { list.forEach(e => TYPES[e.codice] ??= [e.nome, e.lato]); refreshEditTypes(); }).catch(() => {});
+
+// striscia di icone di cosa si può inserire in modalità "Modifica": ricostruita anche quando arriva il catalogo
+let editType = 'CN';
+function refreshEditTypes() {
+  const strip = $('editTypes');
+  strip.innerHTML = '';
+  for (const code of Object.keys(TYPES).sort((a, b) => TYPES[a][0].localeCompare(TYPES[b][0]))) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'editIcon'; btn.dataset.code = code; btn.title = `${TYPES[code][0]} (${code})`;
+    btn.innerHTML = `<img src="icons/${code}.png" alt=""><span>${code}</span>`;
+    btn.onclick = () => { editType = code; markEditSelection(); };
+    strip.appendChild(btn);
+  }
+  if (!TYPES[editType]) editType = 'CN';
+  markEditSelection();
+}
+function markEditSelection() {
+  for (const b of $('editTypes').children) b.classList.toggle('sel', b.dataset.code === editType);
+}
+// la variante riconosciuta (l'eroe di uno stendardo, il guardiano nel santuario); un clic passa alla successiva
+const VARIANTS = {
+  HB: {what: 'eroe', names: {'barbarian-king': 'Re dei barbari', 'archer-queen': 'Regina degli arcieri',
+    'grand-warden': 'Gran custode', 'royal-champion': 'Campionessa reale', 'minion-prince': 'Principe degli sgherri',
+    'dragon-duke': 'Duca drago', empty: 'vuoto'}},
+  GU: {what: 'guardiano', names: {longshot: 'Longshot', logger: 'Logger', smasher: 'Smasher'}},
+};
+const variantName = o => VARIANTS[o.type]?.names[o.variant];
+const nameOf = o => variantName(o) ? `${TYPES[o.type][0]}: ${variantName(o)}` : TYPES[o.type][0];
+const iconKey = o => o.variant && icons.has(`${o.type}_${o.variant}`) ? `${o.type}_${o.variant}` : o.type;
+const TRAPS = new Set(['BM', 'SP', 'GB', 'AB', 'SM', 'SK', 'TN', 'GG']);
+
+const $ = id => document.getElementById(id);
+const canvas = $('map'), screenCtx = canvas.getContext('2d');
+const view = {scale: 1, x: 0, y: 0};     // pixel schermo = mappa * scale + (x, y)
+const on = id => $(id).getAttribute('aria-pressed') === 'true';
+let layout = null;                       // risposta del backend
+let history = [];                        // stati precedenti, per "Annulla"
+let pending = false, request = 0, lastShot = null, statusTimer = 0;
+refreshEditTypes();
+let plan = null;                         // {plan, groups, zones, fit, p3} trovato da Trissa, se c'è
+
+const icons = new Map();
+if (typeof ICON_SCALE === 'undefined') say('Mancano le icone: esegui ml/make_icons.py', 'err');
+else for (const code of Object.keys(ICON_SCALE)) {
+  const img = new Image();
+  img.onload = () => { icons.set(code, img); redraw(); };
+  img.src = `icons/${code}.png`;
+}
+
+const project = (u, v) => [(u - v) * TW / 2, (u + v) * TH / 2];
+const visibleObjects = () => (layout?.objects || []).filter(o => on('traps') || !TRAPS.has(o.type));
+
+/* ---------- disegno ---------- */
+
+function path(ctx, points) {
+  ctx.beginPath();
+  points.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p));
+  ctx.closePath();
+}
+const diamond = (u, v, w) => [project(u, v), project(u + w, v), project(u + w, v + w), project(u, v + w)];  // alto, destra, basso, sinistra
+
+function drawGround(ctx) {
+  const m = 2, [, right, bottom, left] = diamond(-m, -m, GRID + 2 * m), depth = 36;
+  // spessore del terreno sotto i due lati davanti
+  ctx.fillStyle = '#5a4327';
+  path(ctx, [left, bottom, [bottom[0], bottom[1] + depth], [left[0], left[1] + depth]]); ctx.fill();
+  ctx.fillStyle = '#44321d';
+  path(ctx, [bottom, right, [right[0], right[1] + depth], [bottom[0], bottom[1] + depth]]); ctx.fill();
+  ctx.fillStyle = '#4c7d2f';
+  path(ctx, diamond(-m, -m, GRID + 2 * m)); ctx.fill();
+  for (let v = 0; v < GRID; v++)
+    for (let u = 0; u < GRID; u++) {
+      ctx.fillStyle = (u + v) % 2 ? '#6aa23c' : '#74ad43';
+      path(ctx, diamond(u, v, 1.02)); ctx.fill();
+    }
+}
+
+// travi verso i muri vicini davanti: disegnate prima dei due paletti, che così restano sopra
+function drawWallLinks(ctx, walls, o, cx, cy, lift) {
+  for (const [du, dv] of [[1, 0], [0, 1]]) {
+    const u = o.x + du, v = o.y + dv;
+    if (u >= GRID || v >= GRID || !walls.has(v * GRID + u)) continue;
+    const [nx, ny] = project(u + .5, v + .5);
+    for (const [colour, width, up] of [['#3d3650', TW * .3, 0], ['#6f6788', TW * .14, TW * .1]]) {
+      ctx.beginPath(); ctx.moveTo(nx, ny - lift - up); ctx.lineTo(cx, cy - lift - up);
+      ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke();
+    }
+  }
+}
+
+function drawDoubts(ctx, objects) {
+  const marks = objects.filter(o => o.doubt || o.variant_doubt).map(o => [o.x, o.y, TYPES[o.type][1], .5])
+    .concat(openCells(objects).map(d => [d.x, d.y, 1, .28]));
+  ctx.font = 'bold 26px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const [x, y, size, alpha] of marks) {
+    ctx.fillStyle = `rgba(255, 45, 85, ${alpha})`; ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 2.5;
+    path(ctx, diamond(x, y, size)); ctx.fill(); ctx.stroke();
+    const [px, py] = project(x + size / 2, y + size / 2);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#000a'; ctx.strokeText('?', px, py);
+    ctx.fillStyle = '#fff'; ctx.fillText('?', px, py);
+  }
+}
+
+const WAVE_COLOURS = ['#5b8cff', '#ff9f43', '#2ecc71', '#ff4d6d', '#b968ff', '#ffd23f'];
+
+// il piano trovato da Trissa: un pallino per gruppo di truppe, nel punto e nell'ondata scelti, fuori dal bordo
+function drawPlan(ctx) {
+  if (!plan) return;
+  ctx.font = 'bold 13px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  plan.groups.forEach((g, i) => {
+    const z = plan.zones[i], onda = plan.plan[i].wave, [cx, cy] = project(z.x + .5, z.y + .5);
+    const colore = WAVE_COLOURS[onda % WAVE_COLOURS.length], r = 15;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = colore + 'e6'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#000a'; ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(String(onda), cx, cy);
+    const etichetta = `${g.tipo === 'eroe' ? '' : (g.conteggio || 1) + '× '}${g.id}`;
+    ctx.font = '11px "Segoe UI", sans-serif';
+    ctx.lineWidth = 3; ctx.strokeStyle = '#000c'; ctx.strokeText(etichetta, cx, cy + r + 10);
+    ctx.fillStyle = '#fff'; ctx.fillText(etichetta, cx, cy + r + 10);
+    ctx.font = 'bold 13px "Segoe UI", sans-serif';
+  });
+}
+
+function drawScene(ctx) {
+  ctx.imageSmoothingQuality = 'high';
+  drawGround(ctx);
+  // prima quelli dietro
+  const objects = visibleObjects().filter(o => TYPES[o.type])
+    .sort((a, b) => (a.x + a.y + TYPES[a.type][1]) - (b.x + b.y + TYPES[b.type][1]));
+  const walls = new Set(objects.filter(o => o.type === 'W').map(o => o.y * GRID + o.x));
+  ctx.fillStyle = '#1d330f40';
+  for (const o of objects) if (o.type !== 'W') { path(ctx, diamond(o.x + .1, o.y + .1, TYPES[o.type][1] - .2)); ctx.fill(); }
+  for (const o of objects) {
+    const size = TYPES[o.type][1], key = iconKey(o), img = icons.get(key);
+    const [cx, cy] = project(o.x + size / 2, o.y + size / 2);
+    if (!img) { ctx.fillStyle = '#ccc'; path(ctx, diamond(o.x + .15, o.y + .15, size - .3)); ctx.fill(); continue; }
+    // stessa collocazione delle scene di addestramento: la base dello sprite poggia sul rombo
+    const w = size * TW * ICON_SCALE[key], h = w * img.height / img.width;
+    if (o.type === 'W') drawWallLinks(ctx, walls, o, cx, cy, h * .22);
+    ctx.drawImage(img, cx - w / 2, cy + Math.min(w * .375, h / 2) - h, w, h);
+  }
+  if (layout && on('doubts')) drawDoubts(ctx, objects);
+  drawPlan(ctx);
+}
+
+function draw() {
+  pending = false;
+  const ratio = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(innerWidth * ratio) || canvas.height !== Math.round(innerHeight * ratio)) {
+    canvas.width = Math.round(innerWidth * ratio); canvas.height = Math.round(innerHeight * ratio);
+  }
+  screenCtx.setTransform(1, 0, 0, 1, 0, 0);
+  screenCtx.clearRect(0, 0, canvas.width, canvas.height);
+  screenCtx.setTransform(view.scale * ratio, 0, 0, view.scale * ratio, view.x * ratio, view.y * ratio);
+  drawScene(screenCtx);
+}
+function redraw() { if (!pending) { pending = true; requestAnimationFrame(draw); } }
+
+// area della mappa, compresi gli edifici che sporgono in alto
+const BOUNDS = {x: -(GRID + 4) * TW / 2, y: -150 - 2 * TH, w: (GRID + 4) * TW, h: (GRID + 4) * TH + 210};
+
+function fit() {
+  const top = 84, pad = 14, width = innerWidth - 2 * pad, height = innerHeight - top - pad;
+  view.scale = Math.min(width / BOUNDS.w, height / BOUNDS.h);
+  view.x = pad + width / 2;
+  view.y = top + (height - BOUNDS.h * view.scale) / 2 - BOUNDS.y * view.scale;
+  redraw();
+}
+
+/* ---------- zoom e spostamento ---------- */
+
+function zoom(factor, px, py) {
+  const next = Math.min(3, Math.max(.08, view.scale * factor)), k = next / view.scale;
+  view.x = px - (px - view.x) * k; view.y = py - (py - view.y) * k; view.scale = next;
+  redraw();
+}
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .0016), e.clientX, e.clientY);
+}, {passive: false});
+
+const pointers = new Map();
+let press = null;                        // inizio della pressione: resta solo se non ci si muove
+let dragObj = null, dragOffset = null, dragMoved = false;   // oggetto trascinato, in modalità "Modifica"
+canvas.addEventListener('pointerdown', e => {
+  press = pointers.size ? null : {x: e.clientX, y: e.clientY, button: e.button};
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  canvas.classList.add('dragging'); $('name').hidden = true;
+  if (on('edit') && layout && press && press.button === 0) {
+    const [u, v] = cellAt(e);
+    dragObj = visibleObjects().find(o => covers(o, u, v)) || null;
+    dragOffset = dragObj ? [u - dragObj.x, v - dragObj.y] : null;
+    dragMoved = false;
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  const last = pointers.get(e.pointerId);
+  if (!last) return hover(e);
+  if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) press = null;
+  const other = [...pointers].find(([id]) => id !== e.pointerId)?.[1];
+  if (other) {                             // due dita: pizzica per lo zoom
+    zoom(Math.hypot(e.clientX - other[0], e.clientY - other[1]) / (Math.hypot(last[0] - other[0], last[1] - other[1]) || 1),
+         (e.clientX + other[0]) / 2, (e.clientY + other[1]) / 2);
+  } else if (dragObj) {                    // modalità "Modifica": sposta l'edificio preso, agganciato alla griglia
+    const [u, v] = cellAt(e), size = TYPES[dragObj.type]?.[1] || 1;
+    const nx = Math.max(0, Math.min(GRID - size, u - dragOffset[0])), ny = Math.max(0, Math.min(GRID - size, v - dragOffset[1]));
+    if (nx !== dragObj.x || ny !== dragObj.y) {
+      if (!dragMoved) { remember(); dragMoved = true; }
+      dragObj.x = nx; dragObj.y = ny; updateStats(); redraw();
+    }
+  } else { view.x += e.clientX - last[0]; view.y += e.clientY - last[1]; redraw(); }
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+});
+for (const type of ['pointerup', 'pointercancel'])
+  canvas.addEventListener(type, e => {
+    pointers.delete(e.pointerId);
+    if (!pointers.size) canvas.classList.remove('dragging');
+    const click = press, moved = dragMoved;
+    press = null; dragObj = null; dragOffset = null; dragMoved = false;
+    if (type !== 'pointerup' || !click || click.button === 1 || moved) return;
+    const empty = click.button === 2 || e.shiftKey, [u, v] = cellAt(e);
+    if (on('edit') && layout) {
+      const existing = visibleObjects().find(o => covers(o, u, v));
+      if (empty) { if (existing) deleteObject(existing); return; }
+      if (!existing) { insertObject(u, v); return; }
+    }
+    const chosen = !empty && visibleObjects().find(o => variantName(o) && covers(o, u, v));
+    if (chosen) { nextVariant(chosen); return hover(e); }
+    const hit = doubtAt(e);
+    if (hit) { resolve(hit, empty); hover(e); }
+  });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerleave', () => $('name').hidden = true);
+canvas.addEventListener('dblclick', () => { if (!on('doubts')) fit(); });
+addEventListener('resize', fit);
+
+function hover(e) {
+  const [u, v] = cellAt(e);
+  const o = visibleObjects().find(o => covers(o, u, v)), hit = doubtAt(e);
+  const tag = $('name');
+  if (on('edit') && layout) {
+    tag.hidden = false;
+    canvas.style.cursor = o ? 'grab' : 'copy';
+    tag.textContent = o ? `${nameOf(o)}  ·  trascina: sposta  ·  destro: elimina`
+      : `Clic: inserisci ${TYPES[editType]?.[0] || ''}`;
+    tag.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - tag.offsetWidth - 8)) + 'px';
+    tag.style.top = e.clientY + 14 + 'px';
+    return;
+  }
+  tag.hidden = !o && !hit;
+  const varied = Boolean(o && variantName(o));
+  canvas.style.cursor = hit || varied ? 'pointer' : '';
+  if (tag.hidden) return;
+  tag.textContent = varied ? `${nameOf(o)}${o.variant_doubt || o.doubt ? '?' : ''}  ·  clic: cambia ${VARIANTS[o.type].what}`
+    : hit ? (o ? `${TYPES[o.type][0]}?  ·  clic: conferma  ·  destro: togli` : 'Forse un muro  ·  clic: metti  ·  destro: vuoto')
+    : nameOf(o);
+  tag.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - tag.offsetWidth - 8)) + 'px';
+  tag.style.top = e.clientY + 14 + 'px';
+}
+
+function insertObject(u, v) {
+  const type = editType;
+  if (!TYPES[type]) return;
+  remember();
+  const size = TYPES[type][1];
+  const obj = {type, x: Math.max(0, Math.min(GRID - size, u)), y: Math.max(0, Math.min(GRID - size, v)), doubt: false};
+  if (VARIANTS[type]) obj.variant = Object.keys(VARIANTS[type].names)[0];
+  layout.objects.push(obj);
+  updateStats(); redraw();
+}
+
+function deleteObject(obj) {
+  remember();
+  layout.objects = layout.objects.filter(o => o !== obj);
+  updateStats(); redraw();
+}
+
+/* ---------- zone incerte: clic per riempirle ---------- */
+
+const covers = (o, u, v) => u >= o.x && v >= o.y && u < o.x + TYPES[o.type]?.[1] && v < o.y + TYPES[o.type]?.[1];
+
+function cellAt(e) {
+  const a = (e.clientX - view.x) / view.scale / (TW / 2), b = (e.clientY - view.y) / view.scale / (TH / 2);
+  return [Math.floor((a + b) / 2), Math.floor((b - a) / 2)];
+}
+
+// le celle vuote incerte ancora da compilare
+const openCells = objects => layout.doubts.filter(d => !objects.some(o => covers(o, d.x, d.y)));
+
+// il "?" sotto il puntatore: un oggetto incerto oppure una cella vuota incerta
+function doubtAt(e) {
+  if (!layout || !on('doubts')) return null;
+  const [u, v] = cellAt(e), objects = visibleObjects();
+  const object = objects.find(o => covers(o, u, v));
+  if (object) return object.doubt || object.variant_doubt ? {object} : null;
+  const cell = layout.doubts.find(d => d.x === u && d.y === v);
+  return cell ? {cell} : null;
+}
+
+function remember() {
+  history.push({objects: layout.objects.map(o => ({...o})), doubts: [...layout.doubts]});
+  if (history.length > 500) history.shift();
+  $('undo').disabled = false;
+}
+
+function nextVariant(object) {
+  remember();
+  const names = Object.keys(VARIANTS[object.type].names);
+  object.variant = names[(names.indexOf(object.variant) + 1) % names.length];
+  object.variant_doubt = object.doubt = false;      // scelto a mano
+  updateStats(); redraw();
+}
+
+function resolve(hit, empty) {
+  remember();
+  if (hit.object) {
+    if (empty) layout.objects = layout.objects.filter(o => o !== hit.object);
+    else hit.object.doubt = false;
+  } else {
+    layout.doubts = layout.doubts.filter(d => d !== hit.cell);
+    // una trappola nascosta alla vista può occupare la cella: in quel caso non si aggiunge il muro
+    const taken = layout.objects.some(o => covers(o, hit.cell.x, hit.cell.y));
+    if (!empty && !taken) layout.objects.push({type: 'W', x: hit.cell.x, y: hit.cell.y, doubt: false});
+  }
+  updateStats(); redraw();
+}
+
+function undo() {
+  const state = history.pop();
+  if (!state) return;
+  Object.assign(layout, state);
+  $('undo').disabled = !history.length;
+  updateStats(); redraw();
+}
+
+/* ---------- stato ---------- */
+
+function say(text, kind = '', seconds = 0) {
+  const s = $('status');
+  clearTimeout(statusTimer);
+  s.hidden = !text; s.textContent = text; s.className = `pill glass ${kind}`;
+  if (seconds) statusTimer = setTimeout(() => s.hidden = true, seconds * 1000);
+}
+function updateStats() {
+  const s = $('stats');
+  s.hidden = !layout;
+  if (!layout) return;
+  const objects = visibleObjects(), walls = objects.filter(o => o.type === 'W').length;
+  const traps = objects.filter(o => TRAPS.has(o.type)).length;
+  const unsure = objects.filter(o => o.doubt || o.variant_doubt).length + openCells(objects).length;
+  const part = (n, label, cls = '') => {
+    const span = Object.assign(document.createElement('span'), {className: cls});
+    span.append(Object.assign(document.createElement('b'), {textContent: n}), label);
+    return span;
+  };
+  s.replaceChildren(part(objects.length - walls - traps, 'edifici'), part(walls, 'muri'), part(traps, 'trappole'),
+                    ...(on('doubts') ? [part(unsure, 'incerti', 'red')] : []));
+}
+
+/* ---------- screenshot -> backend ---------- */
+
+async function recognise(blob) {
+  if (!blob || !blob.type.startsWith('image/')) return say('Serve un file immagine.', 'err', 4);
+  if (blob !== lastShot) {
+    URL.revokeObjectURL($('preview').src);
+    $('preview').src = $('thumb').firstElementChild.src = URL.createObjectURL(blob);
+    $('thumb').hidden = false;
+  }
+  lastShot = blob;
+  const mine = ++request;
+  $('empty').hidden = true;
+  say('Riconoscimento in corso, circa 20 secondi…', 'busy');
+  try {
+    const response = await fetch(on('attack') ? '/detect?traps=0' : '/detect', {method: 'POST', body: blob});
+    const result = await response.json();
+    if (mine !== request) return;           // nel frattempo è stata caricata un'altra immagine
+    if (!response.ok) throw new Error(result.error || `errore ${response.status}`);
+    if (!result.quad) throw new Error('nessun villaggio in questa immagine');
+    layout = {...result, doubts: result.doubts || []};
+    history = []; $('undo').disabled = true;
+    $('save').disabled = false; $('armyToggle').disabled = false; $('edit').disabled = false;
+    $('edit').setAttribute('aria-pressed', 'false'); $('editPanel').hidden = true;
+    plan = null; $('armyEsito').textContent = '';
+    say(''); updateStats(); fit();
+  } catch (e) {
+    if (mine !== request) return;
+    $('empty').hidden = !!layout;
+    say(`Non riuscito: ${e.message}`, 'err', 8);
+  }
+}
+
+function save() {
+  if (!layout) return;
+  const k = 1.25, out = Object.assign(document.createElement('canvas'), {width: BOUNDS.w * k, height: BOUNDS.h * k});
+  const ctx = out.getContext('2d');
+  ctx.setTransform(k, 0, 0, k, -BOUNDS.x * k, -BOUNDS.y * k);
+  drawScene(ctx);
+  out.toBlob(blob => {
+    const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: 'villaggio.png'});
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+}
+
+function toggle(id) {
+  $(id).setAttribute('aria-pressed', !on(id));
+  if (id === 'attack' && lastShot) recognise(lastShot);   // cambia il riconoscimento, non solo il disegno
+  if (id === 'doubts' && layout) say(on('doubts') ? 'Clic su un "?" per confermare o mettere un muro · tasto destro per svuotare' : '', '', 6);
+  if (id === 'edit') {
+    $('editPanel').hidden = !on('edit');
+    if (layout) say(on('edit') ? 'Clic su vuoto: inserisce il tipo scelto · trascina un edificio: sposta · tasto destro: elimina' : '', '', 6);
+  }
+  updateStats(); redraw();
+}
+
+$('open').onclick = $('empty').onclick = $('thumb').onclick = () => $('file').click();
+$('file').onchange = e => { if (e.target.files[0]) recognise(e.target.files[0]); e.target.value = ''; };
+for (const id of ['attack', 'traps', 'doubts', 'edit']) $(id).onclick = () => toggle(id);
+$('fit').onclick = fit;
+$('undo').onclick = undo;
+$('save').onclick = save;
+// dopo un clic il pulsante non resta a fuoco, così il suggerimento si chiude
+for (const b of document.querySelectorAll('.btn')) b.addEventListener('pointerup', () => setTimeout(() => b.blur()));
+addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const id = {o: 'open', a: 'attack', t: 'traps', u: 'doubts', m: 'edit', z: 'undo', f: 'fit', s: 'save'}[e.key.toLowerCase()];
+  if (id) $(id).click();
+});
+addEventListener('paste', e => {
+  const item = [...e.clipboardData.items].find(i => i.type.startsWith('image/'));
+  if (item) { e.preventDefault(); recognise(item.getAsFile()); }
+});
+let depth = 0;
+addEventListener('dragenter', e => { e.preventDefault(); depth++; document.body.classList.add('dragover'); });
+addEventListener('dragleave', () => { if (--depth <= 0) document.body.classList.remove('dragover'); });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); depth = 0; document.body.classList.remove('dragover'); recognise(e.dataTransfer.files[0]); });
+
+/* ---------- esercito e pianificazione (Trissa!) ---------- */
+
+// icone delle truppe/eroi/incantesimi/assedio: stesso database del simulatore (sim/db.js), così l'esercito scelto qui è esattamente quello che Trissa userà
+const ARMY_SECTIONS = {truppa: 'troops', eroe: 'heroes', incantesimo: 'spells', assedio: 'siege'};
+let armyCat = 'truppa', armyList = [], armySel = -1;
+
+const nomeArmy = (tipo, id) => (typeof SIM_DB !== 'undefined' ? SIM_DB[ARMY_SECTIONS[tipo]]?.[id]?.name : null) || id;
+
+function renderArmyPicker() {
+  const box = $('armyPicker'), tipo = armyCat;
+  box.innerHTML = '';
+  const sezione = typeof SIM_DB !== 'undefined' ? SIM_DB[ARMY_SECTIONS[tipo]] : null;
+  for (const id of Object.keys(sezione || {})) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'armyIcon'; btn.title = nomeArmy(tipo, id);
+    const img = new Image();
+    img.alt = ''; img.onerror = () => { img.remove(); btn.classList.add('noicon'); };
+    img.src = `/sim/img/${id}.png`;
+    const span = document.createElement('span'); span.textContent = id;
+    btn.append(img, span);
+    btn.onclick = () => addArmy(tipo, id);
+    box.appendChild(btn);
+  }
+}
+
+function addArmy(tipo, id) {
+  const esistente = armyList.find(r => r.tipo === tipo && r.id === id);
+  if (esistente) { if (tipo !== 'eroe') esistente.conteggio++; }
+  else armyList.push({tipo, id, conteggio: tipo === 'eroe' ? undefined : 1});
+  renderArmyRows();
+}
+
+function removeArmy(i) {
+  armyList.splice(i, 1);
+  if (armySel === i) armySel = -1; else if (armySel > i) armySel--;
+  renderArmyRows();
+}
+
+function renderArmyRows() {
+  const box = $('armyRows');
+  box.innerHTML = '';
+  $('armyEmpty').hidden = armyList.length > 0;
+  armyList.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'armyRow' + (i === armySel ? ' sel' : ''); row.tabIndex = 0;
+    const img = document.createElement('img'); img.alt = ''; img.src = `/sim/img/${r.id}.png`; img.onerror = () => img.remove();
+    const nome = document.createElement('span'); nome.className = 'nome'; nome.textContent = nomeArmy(r.tipo, r.id);
+    row.append(img, nome);
+    if (r.tipo !== 'eroe') {
+      const conteggio = Object.assign(document.createElement('input'), {type: 'number', min: 1, value: r.conteggio});
+      conteggio.oninput = () => { r.conteggio = Math.max(1, +conteggio.value || 1); };
+      row.appendChild(conteggio);
+    }
+    const togli = Object.assign(document.createElement('button'), {type: 'button', className: 'togli', textContent: '✕'});
+    togli.onclick = () => removeArmy(i);
+    row.appendChild(togli);
+    // clic sulla riga: selezionata (per Canc) · clic destro: elimina subito, come nella mappa
+    row.onclick = e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return; armySel = armySel === i ? -1 : i; renderArmyRows(); };
+    row.oncontextmenu = e => { e.preventDefault(); removeArmy(i); };
+    box.appendChild(row);
+  });
+}
+
+for (const b of document.querySelectorAll('.categorie .cat')) b.onclick = () => {
+  armyCat = b.dataset.cat;
+  for (const o of document.querySelectorAll('.categorie .cat')) o.classList.toggle('sel', o === b);
+  renderArmyPicker();
+};
+renderArmyPicker();
+addArmy('truppa', 'dragon'); armyList.at(-1).conteggio = 10;
+addArmy('truppa', 'baby-dragon'); armyList.at(-1).conteggio = 10;
+addArmy('eroe', 'archer-queen'); addArmy('eroe', 'barbarian-king');
+addArmy('incantesimo', 'rage-spell'); armyList.at(-1).conteggio = 2;
+renderArmyRows();
+
+// Canc/Backspace: elimina la riga selezionata (clic sulla riga per selezionarla), tranne quando si sta scrivendo in un campo
+addEventListener('keydown', e => {
+  if (armySel < 0 || !['Delete', 'Backspace'].includes(e.key)) return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  e.preventDefault(); removeArmy(armySel);
+});
+
+$('armyToggle').onclick = () => {
+  const open = $('army').hidden;
+  $('army').hidden = !open;
+  $('armyToggle').setAttribute('aria-pressed', String(open));
+};
+
+let fermaOra = false, inCorso = false;
+$('armyStop').onclick = () => { fermaOra = true; };
+
+$('armyRun').onclick = async () => {
+  if (!layout || inCorso) return;
+  const righe = armyList.map(r => ({tipo: r.tipo, id: r.id, conteggio: r.tipo === 'eroe' ? undefined : r.conteggio}));
+  if (!righe.length) return say('Aggiungi almeno una truppa nel pannello esercito.', 'err', 4);
+  const municipio = {attacco: +$('thAttacco').value, difesa: +$('thDifesa').value};
+  const esito = $('armyEsito');
+  fermaOra = false; inCorso = true;
+  $('armyRun').disabled = true; $('armyStop').disabled = false;
+  esito.innerHTML = '';
+  say('Cerco un piano per trissare… (0 generazioni)', 'busy');
+  try {
+    // il motore lavora sulla mappa già corretta (doubts risolti): solo gli edifici, non le trappole nascoste
+    const villaggio = {objects: layout.objects.filter(o => !o.doubt && !o.variant_doubt)};
+    const risultato = await Trissa.cerca(villaggio, municipio, righe, {generations: 300},
+      (gen, top, best) => say(`Cerco un piano per trissare… generazione ${gen + 1}: record ${best.fit.toFixed(0)}% (tris ${(best.p3 * 100).toFixed(0)}% delle prove)`, 'busy'),
+      () => fermaOra);
+    plan = risultato;
+    say(fermaOra ? 'Fermato.' : 'Fatto.', '', 4);
+    esito.innerHTML = `<b>${risultato.fit.toFixed(1)}%</b> di distruzione media, tris in <b>${(risultato.p3 * 100).toFixed(0)}%</b> delle prove (sotto Esports, livelli quasi al massimo).`;
+    redraw();
+  } catch (e) { say('Errore: ' + e.message, 'err', 8); }
+  inCorso = false;
+  $('armyRun').disabled = false; $('armyStop').disabled = true;
+};
+
+fit();
+</script>
+</body>
+</html>

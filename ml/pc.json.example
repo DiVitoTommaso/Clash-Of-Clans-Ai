@@ -1,0 +1,5 @@
+{
+ "opzioni": ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20"],
+ "host": "utente@tuo-pc-con-gpu",
+ "cartella": "coc"
+}

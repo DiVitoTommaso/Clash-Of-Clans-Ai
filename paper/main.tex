@@ -1,0 +1,354 @@
+% Draft in ACM journal format. "nonacm" on purpose: this manuscript has no DOI, volume or review dates.
+% Before submission: check the bibliography, clear the figure rights (see \ifgameart).
+\documentclass[acmsmall,nonacm]{acmart}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+
+% Set to false to compile without figures that contain third-party game art and screenshots.
+\newif\ifgameart
+\gamearttrue
+\newcommand{\pending}[1]{\textbf{[pending: #1]}}
+\input{updates.tex}
+
+\begin{document}
+
+\title{From Screenshot to Grid: Reconstructing Isometric Strategy-Game Village Layouts with Synthetic Scenes and Self-Training}
+
+\author{Tommaso Di Vito}
+\affiliation{%
+  \institution{Independent Researcher}
+  \country{Italy}}
+
+\begin{abstract}
+We study the reconstruction of a village layout, as a $44\times44$ occupancy matrix of typed objects, from a single screenshot of the isometric strategy game \emph{Clash of Clans}. No public source of tile coordinates was found, and the only labelled dataset we located is small and old. Our system composes synthetic isometric scenes from per-level sprites, trains a centre-heatmap detector with a ResNet or ConvNeXt backbone, adapts it with pseudo-labelled real screenshots, snaps detections to the game grid by estimating tile pitch and phase from the detections themselves, and re-reads walls with a second network that classifies every cell of the rectified grid. On 37 hand-labelled screenshots (1\,326 boxes, 12 classes) the best evaluated model reaches 0.998 precision and recall; an earlier checkpoint trained without any hand-labelled images reached 0.95 and 0.87 with earlier inference code. The two figures are not an isolated ablation, and the higher one is optimistic because its training included 87 other images of the same dataset. On three screenshots of the newest content with 1\,002 labelled wall cells, the final system finds 0.943 of the walls at 0.951 precision with a combination rule tuned on those images (0.944 and 0.942 when its threshold is chosen on two images and scored on the third), against 0.843 and 0.944 for an earlier detector. The system also marks doubtful cells for the user to complete. We report the small size of these tests, and three implementation defects found during the project, one of which corrupted the pseudo-labels.
+\end{abstract}
+
+\ccsdesc[500]{Computing methodologies~Object detection}
+\ccsdesc[300]{Computing methodologies~Neural networks}
+\ccsdesc[100]{Applied computing~Computer games}
+
+\keywords{object detection, synthetic data, pseudo-labelling, isometric games, keypoint heatmaps, layout reconstruction}
+
+\maketitle
+
+\section{Introduction}
+Players of base-building games exchange village layouts as screenshots and as opaque share links. A link opens the layout inside the game, but the identifiers we inspected carry only a few tens of bytes and we found no documented way to decode object positions from them. A screenshot, in contrast, shows every visible object, at the cost of occlusion, hundreds of small instances, many appearance levels per class and frequent content updates.
+
+The task differs from generic object detection in three ways. The camera is fixed and isometric, so every object stands on a known lattice. Object footprints are squares of one to four tiles that cannot overlap. A single image may contain several hundred instances, most of them one-tile walls that touch each other. The useful output is therefore not a list of boxes but a consistent discrete grid.
+
+Our contributions are:
+\begin{itemize}
+  \item a pipeline from a screenshot to a typed $44\times44$ matrix, combining a ground-point detector with a lattice estimator (Sections~\ref{sec:model} and~\ref{sec:grid});
+  \item a synthetic scene generator and a training loop that replays generated scenes from an in-memory pool when scene generation is the bottleneck (Sections~\ref{sec:data} and~\ref{sec:train});
+  \item successive rounds of error-driven data fixes and self-training, with measurements after each stage (Section~\ref{sec:results});
+  \item a second-stage cell classifier for walls, and an uncertainty output that asks the user to complete doubtful cells (Section~\ref{sec:walls});
+  \item an exploratory model that guesses hidden trap positions from visible buildings (Section~\ref{sec:traps});
+  \item a candid account of defects and limitations (Sections~\ref{sec:errors} and~\ref{sec:limits}).
+\end{itemize}
+We make no claim of methodological novelty for the individual components. This is an applied systems study carried out over a short time span.
+
+\section{Related Work}
+Our detector follows the centre-point formulation of CenterNet~\cite{zhou2019objects}, with the penalty-reduced focal loss introduced for keypoint detection by CornerNet~\cite{law2018cornernet} and derived from focal loss~\cite{lin2017focal}. Multi-scale features are merged with a feature pyramid~\cite{lin2017fpn} over ImageNet-pretrained~\cite{deng2009imagenet} ResNet~\cite{he2016deep} and ConvNeXt~\cite{liu2022convnet} backbones. Box-based one-stage detectors such as YOLO~\cite{redmon2016yolo} are the usual alternative; we did not compare against them.
+
+Training on rendered or composited images relates to domain randomization~\cite{tobin2017domain} and to cut-and-paste synthesis for instance detection~\cite{dwibedi2017cut}. Our adaptation to real images uses pseudo-labels~\cite{lee2013pseudo} in a teacher--student scheme close in spirit to self-training with noise~\cite{xie2020noisy}, with an exponential moving average of weights as in mean-teacher methods~\cite{tarvainen2017mean}. A few sprites were cut from screenshots with GrabCut~\cite{rother2004grabcut}.
+
+For this game we located a public bounding-box dataset~\cite{keremberke2022coc}. We do not know of a peer-reviewed study of full layout reconstruction; our search was brief and not systematic.
+
+\section{Problem and Geometry}\label{sec:problem}
+The output is a matrix $M\in(\mathcal{C}\cup\{\varnothing\})^{44\times44}$ over a set $\mathcal{C}$ of 55 classes (47 building and wall classes and 8 trap classes). Class $c$ has a square footprint of side $s_c\in\{1,2,3,4\}$ tiles. Footprints were taken from community game data~\cite{chiefpansancolt} where available and checked against detections on 17 screenshots, using the parity of object centres relative to the wall lattice. The check corrected one footprint we had assumed wrong. Three footprints of the newest content are estimates.
+
+Let $\tau$ be the on-screen width of a tile diamond and $\rho\approx0.75$ its height-to-width ratio. Continuous grid coordinates $(a,b)$ map to the image point
+\begin{equation}
+  (X,Y)=\Bigl(X_0+\frac{(a-b)\,\tau}{2},\; Y_0+\frac{(a+b)\,\rho\tau}{2}\Bigr).
+  \label{eq:iso}
+\end{equation}
+The detector predicts, for each object, the image point of the centre of its footprint, which lies at ground level and is independent of sprite height.
+
+\section{Data}\label{sec:data}
+\subsection{Sources}
+Sprites come from a community repository of game data and images~\cite{chiefpansancolt}, which covers levels up to Town Hall (TH) 18, complemented by a small set of newer renders for TH19 from two fan sources~\cite{clashma,clanbridge} and by five crops from one screenshot (one of the reserved ones below; it is not used in any wall measurement). In its latest form the generator loads 747 main sprites, 70 additional ones and 144 distractor sprites (units and pets). Real screenshots come from a public layout-sharing site~\cite{layoutsite}; downloads were limited to about four requests per second. Forty-four screenshots were reserved for inspection and excluded from training.
+
+The labelled set~\cite{keremberke2022coc} has 88 training, 24 validation and 13 test images from an older game version (TH13), with 16 classes, 12 of which map to ours.
+
+\subsection{Synthetic scenes}
+Each scene is a $384\times384$ crop of a random isometric village at a nominal tile width of 32 pixels, jittered by a factor in $[0.82,1.2]$. The generator draws a checkered ground with noise and random palettes; places wall rectangles, segments and blocks, then non-overlapping buildings up to a random density of 25--85\% with frequent same-class neighbours; and renders in back-to-front order with per-class width factors relative to the footprint. It adds connecting wall beams, ground shadows, distractor units, scenery patches cropped from screenshot borders, watermarks, glows, colour jitter, blur and JPEG artefacts. About 4\% of scenes contain no objects.
+
+Width factors were first set by hand, then partly measured by masked template matching on a real screenshot. A second measurement late in the project showed two large errors in new content: a TH19 hall variant needed a factor near 1.0 instead of 0.80, and a giant bomb 0.875 instead of 0.55.
+
+After analysing errors on the labelled \emph{training} split (Section~\ref{sec:errors}), we added clan banners with random names above clan castles, health bars, brown and sandy war grounds, and random downscaling.
+
+\ifgameart
+\begin{figure}
+  \includegraphics[width=\linewidth]{figures/synthetic.jpg}
+  \caption{Six synthetic training scenes with ground-truth class codes. Game art belongs to its owner.}
+  \Description{Six square crops of artificially composed isometric villages with a short class code printed at each object centre.}
+  \label{fig:synth}
+\end{figure}
+\fi
+
+\subsection{Pseudo-labels}
+A teacher model annotates real screenshots, using the original and mirrored image. Detections with score at least 0.4 that snap to the fitted grid within 0.45 tiles become positives; weaker or inconsistent ones become \emph{ignore} regions that contribute no loss. An image is kept only if the lattice fit is at least 0.68 and at least 40 objects are placed. Images are rescaled to 32 pixels per tile and cut into $448\times448$ crops.
+
+In the fourth round the labels were rebuilt with the corrected inference code. The detections of versions~2 and~3 are merged, positives require a score of 0.4 for buildings and 0.25 for walls and traps, wall rows are completed as in Section~\ref{sec:walls}, and every remaining weak detection (from 0.04 for walls and traps, 0.15 otherwise) becomes an ignore region, so that an unlabelled wall is no longer taught as background. The newest villages are processed first, including 31 further TH19 screenshots.
+
+\subsection{Traced walls}\label{sec:handwalls}
+For six TH19 screenshots we traced the walls cell by cell on a view rectified with the fitted grid, whose lattice therefore comes from a detector. Three screenshots (992 wall cells) are used for training. Three others (1\,002 cells) are used only for testing: one supplied independently, one downloaded as an unseen test and one of the reserved screenshots. Cells that could not be judged, mostly hidden behind tall buildings, are excluded from scoring (13, 17 and 36 per test image). Labels come from a single pass of visual inspection and have not been verified independently.
+
+\begin{table}
+  \caption{Training stages. Hand-labelled images are the training split of~\cite{keremberke2022coc}; the $+3$ are the screenshots with traced walls (other classes from the teachers).}
+  \label{tab:stages}
+  \begin{tabular}{llrr}
+    \toprule
+    Stage & Teacher & Pseudo-labelled & Hand-labelled\\
+    \midrule
+    v1            & --  & 0       & 0\\
+    v2, phase 1   & v1  & 795     & 0\\
+    v2, phase 2   & v1  & 795     & 87\\
+    v3            & v2  & 2\,591  & 87\\
+    v4            & v2 + v3 & 1\,995 & $87+3$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Network}\label{sec:model}
+Figure~\ref{fig:arch} shows the detector. Feature maps at strides 4, 8, 16 and 32 are projected to 128 channels by $1\times1$ convolutions and merged top-down by nearest-neighbour upsampling and addition; each merge is followed by a $3\times3$ convolution, batch normalization and ReLU. The head (a $3\times3$ convolution, ReLU, and a $1\times1$ convolution) outputs one heatmap per class at stride 4; its bias is initialized to $-4.6$. Version~1 uses ResNet-34 (22.0\,M parameters, 51 classes); versions~2 to~4 use ConvNeXt-Tiny (28.6\,M parameters, 55 classes). In both, the pyramid and head account for less than 0.8\,M parameters.
+
+\begin{figure}
+\begin{tikzpicture}[node distance=5mm and 6mm,
+  box/.style={draw,rounded corners=2pt,minimum height=6mm,font=\footnotesize,align=center,inner sep=3pt},
+  arr/.style={-{Stealth[length=1.6mm]}}]
+  \node[box] (in) {Input\\RGB};
+  \node[box,right=of in] (c2) {C2\\/4};
+  \node[box,right=of c2] (c3) {C3\\/8};
+  \node[box,right=of c3] (c4) {C4\\/16};
+  \node[box,right=of c4] (c5) {C5\\/32};
+  \node[box,below=10mm of c2] (p2) {P2\\128 ch};
+  \node[box,below=10mm of c3] (p3) {P3};
+  \node[box,below=10mm of c4] (p4) {P4};
+  \node[box,below=10mm of c5] (p5) {P5};
+  \node[box,left=of p2] (head) {Head\\$C$ maps, /4};
+  \draw[arr] (in)--(c2); \draw[arr] (c2)--(c3); \draw[arr] (c3)--(c4); \draw[arr] (c4)--(c5);
+  \foreach \a/\b in {c2/p2,c3/p3,c4/p4,c5/p5} \draw[arr] (\a)--node[right,font=\scriptsize]{$1\times1$}(\b);
+  \draw[arr] (p5)--(p4); \draw[arr] (p4)--(p3); \draw[arr] (p3)--(p2); \draw[arr] (p2)--(head);
+  \node[font=\scriptsize,above=1mm of c4] {backbone: ResNet-34 or ConvNeXt-Tiny};
+\end{tikzpicture}
+\caption{Ground-point detector. Horizontal arrows in the lower row denote upsampling, addition and a $3\times3$ block.}
+\Description{A backbone producing four feature levels, merged from coarse to fine into a single stride-four map followed by a prediction head.}
+\label{fig:arch}
+\end{figure}
+
+\section{Training}\label{sec:train}
+Targets are Gaussians centred on each ground point with $\sigma=\max(0.8,\,0.09\,w/4)$, where $w$ is the footprint width in input pixels. The loss is the penalty-reduced focal loss~\cite{law2018cornernet,zhou2019objects}
+\begin{equation}
+ L=-\frac{1}{N}\sum_{xyc}\omega_{xy}\begin{cases}
+ (1-p_{xyc})^{2}\log p_{xyc} & \text{if } y_{xyc}=1,\\
+ (1-y_{xyc})^{4}\,p_{xyc}^{2}\log(1-p_{xyc}) & \text{otherwise,}
+ \end{cases}
+\end{equation}
+where $N$ counts positives. The weight $\omega$ applies to the background term only: 1 on synthetic images, 0.7 on real ones, since pseudo-labels may miss objects, and 0 inside ignore regions.
+
+Generating scenes on the CPU can be much slower than training on them. We therefore keep a pool of scenes in memory, refill it continuously and sample batches with replacement, applying augmentation and target rendering on the GPU: horizontal mirroring, scaling, translation, colour jitter and noise, and from phase 2 random low resolution; the v2 stages also use random occluding patches. Table~\ref{tab:hyper} lists the parameters.
+
+\begin{table}
+  \caption{Optimization parameters. All stages use AdamW~\cite{loshchilov2019adamw}, cosine decay to 2\% after a linear warm-up, mixed precision and gradient-norm clipping at 10.}
+  \label{tab:hyper}
+  \begin{tabular}{lll}
+    \toprule
+    & v1 & v2 to v4\\
+    \midrule
+    Batch size & 48 synthetic & 16 synthetic + 16 real\\
+    Learning rate & $10^{-3}$ & $1.5\times10^{-4}$ backbone, $7\times10^{-4}$ other\\
+    Weight decay & 0.02 & 0.05\\
+    Warm-up steps & 500 & 400\\
+    Weight averaging & none & exponential, decay up to 0.999\\
+    Scene pool & 11\,000 & 5\,000 (v2); 7\,000 (v3, v4)\\
+    Real crop pool & -- & 4\,770 / 5\,988 (v2); 14\,173 (v3); 13\,638 (v4)\\
+    Steps & 11\,944 & 3\,682 (v2, phase 2); 20\,306 (v3); 15\,208 (v4)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Version~4 starts from the version~2 weights rather than from version~3. It raises the limit of targets per crop from 240 to 640, repeats each screenshot with traced walls as 150 crops (14 for the other hand-labelled images) and ignores the walls of the older labelled set, which had been annotated by the first model.
+
+\finalTraining
+
+\section{Inference and Grid Fitting}\label{sec:grid}
+This section describes the code after the corrections of Section~\ref{sec:errors}.
+
+\paragraph{Peaks and test-time augmentation.} Local maxima of each heatmap in a $3\times3$ window are refined to sub-pixel precision with a parabolic fit. Detections from the original and mirrored image are merged by proximity, each pass voting for a class. Per-class instance limits derived from game data discard implausible surplus detections.
+
+\paragraph{Scale search.} The tile width is unknown. The image is evaluated at seven coarse widths (image width divided by 32--74) and four refinements; the winner maximizes the summed score of placed objects times the squared lattice fit.
+
+\paragraph{Lattice estimation.} For detection $i$ with weight $w_i$ (its score, doubled for walls), invert Eq.~\eqref{eq:iso} to get $(a_i,b_i)$ and subtract half the footprint, $h_i=s_i/2$. The fit quality of a candidate $(\tau,\rho)$ is
+\begin{equation}
+ q(\tau,\rho)=\frac{\bigl|\sum_i w_i e^{2\pi j(a_i-h_i)}\bigr|+\bigl|\sum_i w_i e^{2\pi j(b_i-h_i)}\bigr|}{2\sum_i w_i},
+\end{equation}
+with $j$ the imaginary unit. We search 193 widths within $\pm12\%$ and 11 ratios in $[0.725,0.775]$; the arguments of the two sums give the grid phase. Objects are assigned greedily by score to the nearest free cell block within about one tile. The absolute origin cannot be recovered from detections alone, so the village is centred, choosing the shift that keeps the most objects inside the map.
+
+On simulated detections with positional noise of 0 and 3 pixels (tile width 44--55 pixels), an earlier version of this estimator placed all 6\,006 objects correctly; with 7 pixels it placed 5\,852.
+
+\section{Reading Walls and Asking the User}\label{sec:walls}
+Walls are small, numerous and often hidden, and the heatmap detector gives many of them a low score.
+
+\paragraph{Row completion.} A weak wall candidate (score at least 0.06) is accepted if it falls near the centre of a free cell adjacent to an accepted wall; the rule is applied repeatedly along the row.
+
+\paragraph{Cell classifier.} The fitted grid defines an affine map that rectifies the screenshot to 16 pixels per cell, with a margin of two cells ($768\times768$ pixels). A second network, with the backbone and pyramid of the detector and initialized from version~4, reduces the stride-4 features with a $4\times4$ convolution of stride 4 to one vector of width 96 per cell, applies four residual $3\times3$ blocks with dilations 1, 2, 4 and 1 (group normalization, GELU) and outputs one wall probability per cell. It has 29.0\,M parameters, 1.2\,M outside the backbone. It is trained on synthetic scenes rich in walls, diagonal staircases and isolated posts (patches of $24\times24$ cells), on rectified pseudo-labelled screenshots, where free cells next to a labelled wall receive a lower weight, and on 60 variants of each traced training view; a batch of 32 holds 16, 12 and 4 of these. The loss is binary cross-entropy plus half a soft Dice loss, with AdamW ($10^{-4}$ backbone, $8\times10^{-4}$ other, weight decay 0.05), cosine decay and weight averaging. Augmentation covers colour and hue changes, gamma, low resolution, noise, strong JPEG compression, occluding patches and mirroring. On held-out synthetic patches it reaches 0.999 precision and 0.997 recall.
+
+\paragraph{Combination.} The classifier is evaluated on three views (scale factors 0.96, 1 and 1.04, paired with grid offsets of 0, $+0.12$ and $-0.12$ cells), each also mirrored, giving a mean probability $p$. With $s$ the mean over the two detector passes of the highest wall score inside the cell, the evidence is
+\begin{equation}
+  e = 0.8\,p + 0.2\,s .
+\end{equation}
+A cell not covered by a building is a wall if $e\ge0.2$, up to 350 walls per village. The offsets mattered: changing only the scale gave no comparable gain.
+
+\paragraph{Uncertainty.} A wall with $e<0.45$ is marked as doubtful, and a free cell with $e\ge0.05$ is offered as a possible hidden wall. Buildings and traps scoring below 0.45 are marked as well; that threshold has not been measured. The viewer draws these cells in red with a question mark, which the user fills or clears.
+
+\section{Experiments}\label{sec:results}
+\subsection{Protocol}
+We evaluate on the 24 validation and 13 test images of~\cite{keremberke2022coc}. A detection is correct if its class matches an annotated box and its ground point lies inside that box, with an 8-pixel tolerance; each box matches once. Only the 12 shared classes are scored. This is not the COCO average-precision protocol, and the numbers are not comparable to box-detection benchmarks. These images were never used for gradient updates, but we consulted their scores between stages. Unless noted, the table was produced with the inference code as it stood \emph{before} the corrections of Section~\ref{sec:errors}.
+
+\begin{table}
+  \caption{Recall per class and overall precision and recall on 37 images (1\,326 boxes). The v1 column and those to its right use mirrored test-time augmentation and instance limits.}
+  \label{tab:classes}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Class & Boxes & v1 & v2 phase 1 & phase 1 + v1 & v2 phase 2\\
+    \midrule
+    Air Defense      & 148 & 1.00 & 0.99 & 0.99 & 0.99\\
+    Air Sweeper      & 74  & 0.42 & 0.81 & 0.72 & 1.00\\
+    Bomb Tower       & 74  & 0.99 & 0.99 & 0.99 & 0.99\\
+    Clan Castle      & 37  & 0.08 & 0.08 & 0.03 & 1.00\\
+    Cannon           & 258 & 0.35 & 0.76 & 0.58 & 0.99\\
+    Eagle Artillery  & 37  & 0.95 & 0.89 & 0.95 & 0.95\\
+    Inferno Tower    & 111 & 0.98 & 0.99 & 0.99 & 1.00\\
+    Mortar           & 143 & 0.84 & 0.95 & 0.96 & 0.99\\
+    Scattershot      & 74  & 0.59 & 0.45 & 0.50 & 1.00\\
+    Town Hall        & 37  & 1.00 & 1.00 & 1.00 & 1.00\\
+    Wizard Tower     & 185 & 0.99 & 1.00 & 1.00 & 1.00\\
+    X-Bow            & 148 & 0.81 & 0.93 & 0.91 & 0.99\\
+    \midrule
+    \textbf{All: recall}    & 1\,326 & 0.75 & 0.87 & 0.83 & 0.99\\
+    \textbf{All: precision} &        & 0.94 & 0.95 & 0.95 & 0.99\\
+    True / false positives  &        & 995 / 67 & 1\,149 / 62 & 1\,097 / 60 & 1\,318 / 9\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Reading the Results}
+An early v1 checkpoint (simpler single-pass inference) scored 0.87 precision and 0.63 recall; because the inference differs, it is not directly comparable with the later columns. Version~2, phase~1, evaluated at step 2\,291, improves recall from 0.75 to 0.87. The comparison changes backbone, data and classes at once.
+
+Averaging phase~1 with v1 \emph{lowered} recall to 0.83: the weaker model dilutes scores for classes it knows poorly. We therefore deploy the newest model alone.
+
+Phase~2 reaches 1\,318 of 1\,326 boxes. It adds both synthetic fixes and the hand-labelled training split, repeated 14 times per image, so their effects are not separated. We verified that no original file name is shared between splits; a coarse layout comparison flags 2 of the 37 evaluation images as very similar to a training image. Because training and evaluation images share source, era and visual style, \textbf{0.99 should be read as in-domain performance}.
+
+\updateEvaluation
+
+\subsection{Synthetic Validation}
+On 60 held-out synthetic scenes, v1 ended at 0.989 precision and 0.995 recall, v2 phase~2 at 0.980 and 0.990, and v4 at 0.985 and 0.991. The generators and class sets differ, so these numbers are not comparable across versions. They do not predict real performance: v1 reached 0.995 recall on synthetic scenes but 0.75 on the labelled real images.
+
+\subsection{Recent Game Content}
+On five TH16--TH19 screenshots without labels, v2 produced lattice fits of 0.92--0.97 and 327--446 objects each. A high fit shows internal consistency, not correctness. Visual inspection of v2 and of an intermediate v3 model on TH19 screenshots found missed or confused walls, giant bombs, air bombs, spiked and firecracker towers, and one large central tower. Only walls have since been measured.
+
+\updateRoundThree
+
+\subsection{Walls on Recent Villages}
+Table~\ref{tab:walls} scores the three test screenshots of Section~\ref{sec:handwalls}. A predicted wall is mapped to the labelled grid through image coordinates.
+
+\begin{table}
+  \caption{Walls on three TH19 screenshots (1\,002 labelled cells). All detector rows include row completion.}
+  \label{tab:walls}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    System & Found & False & Precision & Recall & F1\\
+    \midrule
+    v2                                & 845 & 50 & 0.944 & 0.843 & 0.891\\
+    v3                                & 721 & 17 & 0.977 & 0.720 & 0.829\\
+    v4                                & 941 & 83 & 0.919 & 0.939 & 0.929\\
+    v4 + classifier, first rule       & 903 & 46 & 0.952 & 0.901 & 0.926\\
+    v4 + classifier, tuned (final)    & 945 & 49 & 0.951 & 0.943 & 0.947\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The first rule used a single view and accepted a cell if $p\ge0.5$, or if the detector had placed a wall there and $p\ge0.2$; it removed false walls but lost real ones. The final rule was selected on the test screenshots themselves, after comparing several hundred rules and several sets of views. Choosing only its threshold on two screenshots and scoring the third gives 0.942 precision and 0.944 recall; because the form of the rule and the views were still selected on all three, this estimate remains optimistic. Row completion was also tuned on two of these screenshots: on them it raised the recall of v2 from 0.754 to 0.880 while precision fell from 0.968 to 0.938, and it changed almost nothing for an intermediate v4 checkpoint.
+
+\paragraph{Asking the user.} Walls of the final system that are not marked as doubtful have 0.965 precision and 0.900 recall. On average 46 cells per screenshot are marked, about half of which are walls, although on one screenshot only 1 of 35 was. If every marked cell were answered correctly, precision would be 0.967 and recall 0.965. These thresholds were chosen on the same screenshots, and no user study was carried out.
+
+\subsection{Robustness}
+Table~\ref{tab:robust} degrades the test images: bilinear downscaling to 0.6 and 0.4, JPEG at quality 40 and 15, Gaussian noise with standard deviation 10 and 25 grey levels, Gaussian blur of radius 1.5, a hue shift of 14/256, brightness scaled by 0.55, saturation by 0.35, and 24 semi-transparent text overlays. Buildings are scored on the 37 labelled screenshots and walls on the three TH19 ones.
+
+\begin{table}
+  \caption{Precision (P) and recall (R) under image degradations, with version~4.}
+  \label{tab:robust}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Buildings} & \multicolumn{2}{c}{Walls, detector} & \multicolumn{2}{c}{Walls, final}\\
+    Condition & P & R & P & R & P & R\\
+    \midrule
+    Original          & 0.996 & 0.998 & 0.919 & 0.939 & 0.951 & 0.943\\
+    Scale 0.6         & 0.994 & 0.997 & 0.916 & 0.935 & 0.947 & 0.939\\
+    Scale 0.4         & 0.996 & 0.997 & 0.919 & 0.937 & 0.954 & 0.936\\
+    JPEG 40           & 0.995 & 0.998 & 0.923 & 0.942 & 0.953 & 0.935\\
+    JPEG 15           & 0.993 & 0.997 & 0.908 & 0.926 & 0.949 & 0.934\\
+    Noise 10          & 0.995 & 0.998 & 0.919 & 0.939 & 0.949 & 0.939\\
+    Noise 25          & 0.994 & 0.995 & 0.915 & 0.936 & 0.952 & 0.942\\
+    Blur 1.5          & 0.995 & 0.996 & 0.912 & 0.931 & 0.950 & 0.937\\
+    Hue shift         & 0.994 & 0.997 & 0.892 & 0.909 & 0.937 & 0.908\\
+    Dark              & 0.995 & 0.995 & 0.915 & 0.935 & 0.946 & 0.939\\
+    Desaturated       & 0.997 & 0.997 & 0.917 & 0.937 & 0.945 & 0.936\\
+    Text overlays     & 0.994 & 0.996 & 0.914 & 0.934 & 0.953 & 0.946\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The hue shift is the most harmful condition for walls. The degradations are synthetic and applied one at a time, and they resemble the training augmentation, so they say little about other kinds of shift.
+
+\ifgameart
+\begin{figure}
+  \includegraphics[width=\linewidth]{figures/qualitative.jpg}
+  \caption{Output of v2 on a TH19 screenshot never used for training: fitted footprints and class codes. Screenshot and game art belong to their owners.}
+  \Description{An isometric game village overlaid with diamond outlines and short class codes.}
+  \label{fig:qual}
+\end{figure}
+\fi
+
+\section{Guessing Hidden Traps}\label{sec:traps}
+Traps are invisible to an attacker. We ask whether their positions can be guessed from the visible buildings. The input is a $48\times44\times44$ tensor (47 footprint channels and one occupancy channel); eight dilated residual blocks of width 64 (dilations 1,2,4,8,1,2,4,1) predict one anchor map per trap type (324\,k parameters). Training used 702 layouts with at least six detected traps, for 3\,000 steps with grid symmetries and translations.
+
+On 85 held-out layouts we propose as many positions as there are traps and count a hit within one tile. The model recovers 20.6\% of traps, against 8.6\% for random free cells near buildings (one random draw). Two caveats are important: the ``ground truth'' consists of detector outputs on shared screenshots, and these layouts were produced with the defective duplicate removal described below. The result indicates a learnable regularity, but about four traps in five are missed. This model was not retrained after the later rounds.
+
+\section{Error Analysis and Defects}\label{sec:errors}
+\subsection{Data-driven Diagnosis}
+On 24 images of the labelled training split, v1 detected only 12\% of clan castles, although another 62\% appeared as peaks below threshold. Crops showed a clan badge and name over the building, absent from our synthetic data. Cannons were found 30\% of the time and taken for X-Bows in 24\%. These observations motivated the phase-2 changes.
+
+\subsection{Implementation Defects}
+\paragraph{Duplicate removal deleted neighbours.} Two detections were merged when closer than $0.36\,\tau(s_1+s_2)$, but two touching footprints are only about $0.354\,\tau(s_1+s_2)$ apart in the same metric. Of 40 collinear walls placed exactly, 20 survived; of two adjacent $3\times3$ buildings, one. Lowering the factor to 0.25 restores all of them. The defect affected inference and the pseudo-labels of v2 and of the v3 run, where missing walls were treated as background.
+
+\paragraph{Fragile centring.} A single distant false detection could shift the whole village partly off the map (39 objects dropped on one image). The shift now maximizes the objects kept inside.
+
+\paragraph{Memory exhaustion.} The first labelling job decoded all images at once and was killed; bounded prefetching fixed it.
+
+After the first two corrections and lower acceptance thresholds for walls (0.12) and traps (0.18), an intermediate v3 model went from 125 to 181 detected walls on one unseen TH19 screenshot and from 280 to 298 on another screenshot. The effects of the individual changes were not separated, and added detections were only checked visually.
+
+\section{Limitations, Ethics and Reproducibility}\label{sec:limits}
+\paragraph{Evaluation.} The only labelled benchmark of buildings is small, old and limited to 12 classes. Walls on recent content are measured on three screenshots only, with labels from a single unverified pass on a grid fitted by the system's own detectors, and with the final rule and thresholds selected on them. Traps and the newest buildings are not measured at all. No repeated runs, confidence intervals or isolated ablations are available. A larger, independently verified benchmark of recent screenshots, kept apart from all design choices, is the most important next step.
+
+\paragraph{Method.} The absolute map position is not recovered, building levels are not predicted, and new content requires new sprites or labels. The cell classifier depends on the grid fitted by the detector. The limit of 350 walls was reached or nearly reached on all three test screenshots by the version~4 detector; raising it to 400 for an intermediate checkpoint gave 0.844 precision and 0.967 recall.
+
+\paragraph{Rights.} Game names, art and screenshots belong to Supercell and to the respective publishers. This work is unofficial and not endorsed by Supercell. We do not redistribute sprites, screenshots or trained weights; anyone reusing this study should check the applicable terms, including the publisher's fan content policy and the source sites' terms.
+
+\paragraph{Misuse.} Automated reading of villages could support bots, which game terms prohibit. Our system reads static screenshots for visualization and does not interact with the game.
+
+\paragraph{Reproducibility.} The system is written in PyTorch. Online sources change over time, so exact reproduction requires archived copies of the inputs.
+
+\section{Conclusion}
+A synthetic-first detector with grid-aware post-processing recovers most of a village from one screenshot, and error-driven data fixes mattered visibly more than we expected when inspecting weak classes. On the newest content, rebuilding the pseudo-labels with corrected code and adding a classifier on the rectified grid raised wall recall from 0.843 to about 0.94 at similar precision on a small test that also guided the design. Asking the user about doubtful cells is a practical complement for what a screenshot does not show clearly. Traps remain unmeasured, and a modern benchmark is still missing.
+
+\begin{acks}
+The author used a generative AI assistant for code, experiments, annotation and drafting, and takes full responsibility for the content.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

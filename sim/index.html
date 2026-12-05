@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatore di attacco</title>
+<style>
+  :root { color-scheme: dark; --bg: #11151d; --panel: #1b212c; --line: #2c3444; --text: #e8ecf4; --dim: #8d97a8; --accent: #5b8cff; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 13px "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden;
+         display: grid; grid-template: auto 1fr / 300px 1fr; }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: var(--panel);
+           border-bottom: 1px solid var(--line); }
+  aside { overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 10px; }
+  main { position: relative; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  button, select { font: inherit; color: var(--text); background: #252d3b; border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); } button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  label { color: var(--dim); display: inline-flex; gap: 5px; align-items: center; }
+  .score { margin-left: auto; display: flex; gap: 14px; align-items: baseline; font-size: 15px; }
+  .score b { font-size: 20px; } .stars { color: #ffcf3f; letter-spacing: 2px; font-size: 20px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .tabs button { padding: 4px 8px; font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .unit { padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 10px; line-height: 1.15; min-height: 70px; }
+  .unit img { width: 44px; height: 44px; object-fit: contain; }
+  .unit small { color: var(--dim); }
+  .unit[aria-pressed="true"] small { color: #fff; }
+  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--dim); margin: 14px 0 6px; }
+  .row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 5px; }
+  .row select { flex: 1; min-width: 0; }
+  .chip { background: #252d3b; border-radius: 12px; padding: 2px 8px; cursor: pointer; }
+  #actions { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 90%; }
+  #message { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #000b; padding: 6px 14px; border-radius: 16px; max-width: 90%; }
+  #notes { color: var(--dim); font-size: 11px; line-height: 1.4; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <button id="play">▶ Avvia</button>
+  <select id="speed" title="Velocità"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option><option value="10">10x</option></select>
+  <button id="reset">Ricomincia</button>
+  <button id="replay" title="Rifà lo stesso attacco dall'inizio">Rigioca</button>
+  <label>Attaccante <select id="ath"></select></label>
+  <label>Villaggio <select id="dth"></select></label>
+  <button id="load">Carica screenshot…</button><input type="file" id="file" accept="image/*" hidden>
+  <button id="example">Base di prova</button>
+  <button id="traps" aria-pressed="true">Trappole</button>
+  <div class="score"><span class="stars" id="stars">☆☆☆</span><b id="percent">0%</b><span id="clock">3:00</span></div>
+</header>
+<aside>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="units"></div>
+  <div id="config"></div>
+  <h3>Difensori</h3>
+  <div class="row"><select id="castleUnit"></select><button id="castleAdd">Nel castello</button></div>
+  <div class="row" id="castleList"></div>
+  <div class="row"><label>Guardiano</label><select id="guardian"></select></div>
+  <div class="row"><label>Municipio difende con</label><select id="hallTroop"></select></div>
+  <div class="row"><label>Torre incantesimi</label><select id="spellTower"></select></div>
+  <div class="row"><label>Difesa creata</label><select id="crafted"></select></div>
+  <div class="row"><label><input type="checkbox" id="defHeroes" checked> Eroi in difesa dagli stendardi</label></div>
+  <p id="notes"></p>
+</aside>
+<main>
+  <canvas id="map"></canvas>
+  <div id="message" hidden></div>
+  <div id="actions"></div>
+</main>
+<script src="/icons/icons.js"></script>
+<script src="/sim/db.js"></script>
+<script src="/sim/img/elenco.js"></script>
+<script src="/sim/esempio.js"></script>
+<script src="/sim/engine/core.js"></script>
+<script src="/sim/engine/path.js"></script>
+<script src="/sim/engine/units.js"></script>
+<script src="/sim/engine/defenses.js"></script>
+<script src="/sim/engine/spells.js"></script>
+<script src="/sim/engine/heroes.js"></script>
+<script src="/sim/engine/crafted.js"></script>
+<script src="/sim/ui.js"></script>
+</body>
+</html>

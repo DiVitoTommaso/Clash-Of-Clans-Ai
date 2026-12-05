@@ -1,0 +1,510 @@
+{
+ "_nota": "Valori letti dal wiki della comunità (clashofclans.fandom.com, testi CC BY-SA) su pagine che l'utente ha aperto di persona nel browser il 30/11/2026. Il sito rifiuta l'accesso automatico: non va scaricato né sfogliato da programmi.",
+ "troops": {
+  "barbarian": {
+   "patchLevels": {
+    "14": {"th": 19, "hp": 330, "dps": 54, "damagePerShot": 54, "derived": false}
+   },
+   "ipotesi": "Al livello 14 (TH19) vita, danno al secondo e danno al colpo erano presi per proporzione; confermati identici dal wiki."
+  },
+  "archer": {
+   "patchLevels": {"15": {"th": 19, "hp": 80, "dps": 49, "damagePerShot": 49, "derived": false}},
+   "ipotesi": "Livello 15 (TH19) confermato identico dal wiki."
+  },
+  "giant": {
+   "patchLevels": {"15": {"th": 19, "hp": 3600, "dps": 124, "damagePerShot": 248, "derived": false}},
+   "ipotesi": "Livello 15 (TH19) confermato identico dal wiki."
+  },
+  "goblin": {
+   "patchLevels": {"11": {"th": 19, "hp": 186, "dps": 92, "damagePerShot": 92, "derived": false}},
+   "ipotesi": "Livello 11 (TH19) confermato identico dal wiki."
+  },
+  "wall-breaker": {
+   "patchLevels": {"15": {"th": 19, "hp": 180, "dps": 134, "damagePerShot": 134, "deathDamage": 84, "derived": false}},
+   "ipotesi": "Livello 15 (TH19) confermato identico dal wiki."
+  },
+  "balloon": {
+   "patchLevels": {"14": {"th": 19, "hp": 1600, "dps": 350, "damagePerShot": 1050, "deathDamage": 450, "derived": false}},
+   "ipotesi": "Livello 14 (TH19) confermato identico dal wiki."
+  },
+  "wizard": {
+   "patchLevels": {"15": {"th": 19, "hp": 350, "dps": 330, "damagePerShot": 495, "derived": false}},
+   "ipotesi": "Livello 15 (TH19) confermato identico dal wiki."
+  },
+  "dragon": {
+   "patchLevels": {"14": {"th": 19, "hp": 6300, "dps": 450, "damagePerShot": 562.5, "derived": false}},
+   "ipotesi": "Livello 14 (TH19) confermato identico dal wiki."
+  },
+  "pekka": {
+   "patchLevels": {"14": {"th": 19, "hp": 10000, "dps": 1100, "damagePerShot": 1980, "derived": false}},
+   "ipotesi": "Livello 14 (TH19) confermato identico dal wiki."
+  },
+  "baby-dragon": {
+   "patchLevels": {"13": {"th": 19, "hp": 2500, "dps": 195, "damagePerShot": 195, "enraged": {"dps": 585, "damagePerShot": 390}, "derived": false}},
+   "ipotesi": "Livello 13 (TH19) confermato identico dal wiki."
+  },
+  "miner": {
+   "patchLevels": {"13": {"th": 19, "hp": 2350, "dps": 215, "damagePerShot": 365.5, "derived": false}},
+   "ipotesi": "Livello 13 (TH19) confermato identico dal wiki."
+  },
+  "electro-dragon": {
+   "patchLevels": {"10": {"th": 19, "hp": 8000, "dps": 545, "damagePerShot": 1907.5, "deathDamage": 155, "derived": false}},
+   "ipotesi": "Al livello 10 (TH19) vita, danno al secondo e danno al colpo erano già esatti; il danno alla morte era preso per proporzione (145), il wiki dà 155 ('Damage when destroyed: 155 x6', cioè 6 fulmini da 155 l'uno: il motore applica il danno alla morte come un unico colpo ad area a tutti nel raggio, quindi il 'x6' - forse un limite di 6 bersagli - non è modellato)."
+  },
+  "yeti": {
+   "patchLevels": {"9": {"th": 19, "hp": 5300, "dps": 410, "damagePerShot": 410, "derived": false}},
+   "ipotesi": "Livello 9 (TH19) confermato identico dal wiki."
+  },
+  "dragon-rider": {
+   "patchLevels": {"7": {"th": 19, "hp": 6200, "dps": 510, "damagePerShot": 612, "deathDamage": 1300, "derived": false}},
+   "ipotesi": "Livello 7 (TH19) confermato identico dal wiki."
+  },
+  "electro-titan": {
+   "patchLevels": {
+    "6": {"th": 19, "hp": 10000, "dps": 300, "damagePerShot": 450, "aura": {"dps": 162.5, "damagePerShot": 65}, "derived": false}
+   },
+   "ipotesi": "Al livello 6 (TH19) vita e danno diretto erano già esatti; l'aura (danno all'area intorno) era presa per proporzione (166.67/66.67), il wiki dà 162.5/65."
+  },
+  "root-rider": {
+   "patchLevels": {
+    "5": {"th": 19, "hp": 6900, "dps": 135, "damagePerShot": 297, "wall": {"dps": 10000, "damagePerShot": 4000}, "derived": false}
+   },
+   "ipotesi": "Al livello 5 (TH19) vita e danno diretto erano già esatti; il danno ai muri era preso per proporzione (10800/4320, come se crescesse coi livelli), ma il wiki mostra che il danno ai muri è FISSO a 10000/4000 per tutti i livelli (non cresce mai)."
+  },
+  "lava-hound": {
+   "patchLevels": {"9": {"th": 19, "hp": 11000, "dps": 26, "damagePerShot": 52, "deathDamage": 500, "pupsOnOffense": 24, "pupsOnDefense": 16, "derived": false}},
+   "ipotesi": "Livello 9 (TH19) confermato identico dal wiki."
+  },
+  "ice-hound": {
+   "patchLevels": {"9": {"th": 19, "hp": 12500, "dps": 30, "damagePerShot": 60, "pupsOnOffense": 18, "pupsOnDefense": 14, "derived": false}},
+   "ipotesi": "Al livello 9 (TH19) vita e danno erano già esatti; i cuccioli generati erano presi per proporzione (16 in attacco, 13 in difesa), il wiki dà 18 e 14."
+  },
+  "super-barbarian": {
+   "patchLevels": {
+    "1": {"th": 10, "hp": 700, "dps": 120, "damagePerShot": 96, "derived": false},
+    "2": {"th": 10, "hp": 800, "dps": 140, "damagePerShot": 112, "derived": false},
+    "3": {"th": 10, "hp": 900, "dps": 160, "damagePerShot": 128, "derived": false},
+    "4": {"th": 11, "hp": 1000, "dps": 180, "damagePerShot": 144, "derived": false},
+    "5": {"th": 12, "hp": 1100, "dps": 200, "damagePerShot": 160, "derived": false},
+    "6": {"th": 14, "hp": 1200, "dps": 220, "damagePerShot": 176, "derived": false},
+    "7": {"th": 15, "hp": 1300, "dps": 240, "damagePerShot": 192, "derived": false}
+   },
+   "ipotesi": "Tutti i livelli 1-7 erano segnati 'derived': il wiki mostra solo i livelli 8-14 (indicizzati sul livello del Barbaro base), che corrispondono esattamente ai nostri livelli 4-10 (hp/dps/danno tutti identici). I livelli 1-3 non sono più sul wiki (il Super Barbaro oggi si sblocca da un Barbaro più alto) ma seguono esattamente la stessa progressione lineare dei livelli confermati, quindi sono affidabili."
+  },
+  "super-archer": {
+   "patchLevels": {
+    "1": {"th": 10, "derived": false}, "2": {"th": 10, "derived": false}, "3": {"th": 10, "derived": false},
+    "4": {"th": 11, "derived": false}, "5": {"th": 12, "derived": false}, "6": {"th": 14, "derived": false}, "7": {"th": 15, "derived": false}
+   },
+   "ipotesi": "Stesso caso del Super Barbaro: i livelli 4-10 corrispondono esattamente ai livelli 8-14 del wiki (indicizzati sul livello dell'Arciere base); i livelli 1-3 seguono la stessa progressione lineare confermata, quindi sono affidabili anche se non più sul wiki."
+  },
+  "super-giant": {
+   "patchLevels": {
+    "1": {"th": 11, "derived": false}, "2": {"th": 11, "derived": false}, "3": {"th": 11, "derived": false}, "4": {"th": 11, "derived": false},
+    "5": {"th": 12, "derived": false}, "6": {"th": 13, "derived": false}, "7": {"th": 15, "derived": false}, "8": {"th": 16, "derived": false}
+   },
+   "ipotesi": "Stesso caso del Super Barbaro/Arciere: i livelli 5-11 corrispondono esattamente ai livelli 9-15 del wiki; 1-4 seguono la stessa progressione lineare confermata. Il wiki riporta anche un danno separato contro i muri (ridotto, come il Gigante normale), non modellato qui né nel Gigante base: resta un limite noto."
+  },
+  "sneaky-goblin": {
+   "patchLevels": {
+    "3": {"th": 10, "derived": false}, "4": {"th": 12, "derived": false}, "5": {"th": 15, "derived": false}, "6": {"th": 18, "derived": false}
+   },
+   "ipotesi": "I livelli 3-7 corrispondono esattamente ai livelli 7-11 del wiki (confermati identici). I livelli 1-2 restano stimati: la progressione fra i livelli 1-2 non è alla stessa pendenza di quella fra 3-4 (il salto early-game sembra diverso), quindi non si possono dedurre con sicurezza dalla stessa formula lineare; il wiki non mostra più quei livelli."
+  },
+  "super-wall-breaker": {
+   "patchLevels": {
+    "1": {"th": 10, "derived": false}, "2": {"th": 10, "derived": false}, "3": {"th": 11, "derived": false}, "4": {"th": 12, "derived": false},
+    "5": {"th": 13, "derived": false}, "6": {"th": 14, "derived": false},
+    "11": {"th": 19, "deathDamage": 438}
+   },
+   "ipotesi": "Livelli 1-10 corrispondono esattamente ai livelli 5-14 del wiki (confermati identici su tutta la riga, incluso il danno alla morte). Al livello 11 (TH19, già non 'derived') il danno alla morte era rimasto uguale al livello 10 (413) invece di salire; il wiki dà 438."
+  },
+  "rocket-balloon": {
+   "patchLevels": {
+    "1": {"derived": false}, "2": {"derived": false}, "3": {"derived": false}, "4": {"derived": false},
+    "5": {"derived": false}, "6": {"derived": false}, "7": {"derived": false}
+   },
+   "ipotesi": "Tutti i livelli (1-7) corrispondono esattamente ai livelli 5-11 del wiki, inclusi il danno alla morte: tutti confermati."
+  },
+  "super-wizard": {
+   "patchLevels": {
+    "5": {"th": 12, "derived": false}, "6": {"th": 13, "derived": false}, "7": {"th": 15, "derived": false}, "8": {"th": 16, "derived": false},
+    "11": {"th": 19, "chainDamagePerShot": 292}
+   },
+   "ipotesi": "Livelli 5-10 corrispondono esattamente ai livelli 9-14 del wiki. Al livello 11 (TH19) il danno in catena era rimasto uguale al livello 10 (268) invece di salire; il wiki dà 292 (vita, danno al secondo e danno al colpo erano già giusti). Livelli 1-4 restano stimati: la progressione non è lineare (il danno in catena resta fisso per 5 livelli poi sale), quindi non si possono dedurre con sicurezza."
+  },
+  "super-dragon": {
+   "ipotesi": "NON corretto (da indagare meglio): il wiki (livelli 3-14, gli altri non più mostrati) dà un danno al colpo (singola testa della raffica) circa il 5,5% più basso di quello nel database a OGNI livello (es. livello 3: 126 contro i nostri 133,19), mentre il danno al secondo è quasi giusto (differenza sotto l'1%). Sembra un disallineamento sistematico nella cadenza di fuoco assunta per la raffica (every=0.192s, burst di 10 colpi), non un errore dei singoli livelli: cambiarlo a caso rischia di rompere l'equilibrio dps/danno-al-colpo. Lasciato com'era; segnalato per chi riprenderà il motore. Vita già esatta a tutti i livelli."
+  },
+  "super-miner": {
+   "patchLevels": {
+    "13": {"th": 19, "stage2": {"dps": 545}, "stage3": {"dps": 785}, "derived": false}
+   },
+   "ipotesi": "Al livello 13 (TH19) vita, danno iniziale e danno alla morte erano già esatti; il danno dopo 1,5s e dopo 3s (il minatore scava sempre più a fondo e fa sempre più danno) erano presi per proporzione (548.49/795.85), il wiki dà 545/785. I livelli 7-12 (già confermati) coincidono esattamente col wiki su tutte le colonne."
+  },
+  "super-yeti": {
+   "patchLevels": {
+    "1": {"th": 12, "derived": false}, "2": {"th": 12, "derived": false}, "8": {"th": 18, "derived": false}, "9": {"th": 19, "derived": false}
+   },
+   "ipotesi": "Tutti i livelli (1-9, stavolta senza sfasamento) confermati identici al wiki."
+  },
+  "super-minion": {
+   "patchLevels": {
+    "1": {"th": 11, "derived": false}, "2": {"th": 11, "derived": false}, "3": {"th": 11, "derived": false},
+    "4": {"th": 11, "derived": false}, "5": {"th": 12, "derived": false}, "6": {"th": 13, "derived": false}, "7": {"th": 14, "derived": false}
+   },
+   "ipotesi": "Tutti i livelli (1-12) corrispondono esattamente ai livelli 4-15 del wiki: tutti confermati."
+  },
+  "super-hog-rider": {
+   "patchLevels": {
+    "7": {"th": 13, "dps": 180, "damagePerShot": 180, "derived": false},
+    "8": {"th": 14, "dps": 200, "damagePerShot": 200, "derived": false},
+    "9": {"th": 15, "derived": false}
+   },
+   "ipotesi": "I livelli 7-13 corrispondono esattamente ai livelli 10-16 del wiki per la vita; il danno ai livelli 7 e 8 era preso per proporzione ed era troppo alto di 10 (190/210 invece di 180/200), mentre il livello 9 era già giusto nonostante fosse segnato stimato. Livelli 1-6 restano stimati, il wiki non li mostra più."
+  },
+  "super-valkyrie": {
+   "patchLevels": {
+    "12": {"th": 17, "derived": false}, "13": {"th": 19, "derived": false}
+   },
+   "ipotesi": "Livelli 7-13 confermati identici al wiki (nessuno sfasamento stavolta). Livelli 1-6 restano stimati, il wiki non li mostra più."
+  },
+  "super-witch": {
+   "patchLevels": {
+    "1": {"th": 11, "derived": false}, "2": {"th": 11, "derived": false}, "3": {"th": 11, "derived": false}, "4": {"th": 11, "derived": false},
+    "9": {"th": 19, "derived": false}
+   },
+   "ipotesi": "Tutti i livelli (1-9, nessuno sfasamento) confermati identici al wiki."
+  },
+  "super-bowler": {
+   "patchLevels": {"11": {"th": 19, "derived": false}},
+   "ipotesi": "Livelli 4-11 confermati identici al wiki (nessuno sfasamento). Livelli 1-3 restano stimati, il wiki non li mostra più."
+  },
+  "ruin-witch": {
+   "patchLevels": {"5": {"th": 19, "hp": 3300, "dps": 29, "damagePerShot": 58, "ruinKnightLevel": 5, "maximumRuinKnightsSummoned": 10, "derived": false}},
+   "ipotesi": "Al livello 5 (TH19) vita e danno erano già esatti; il livello del cavaliere delle rovine evocato era preso per proporzione (4), il wiki dà 5 (stesso numero del livello della strega)."
+  },
+  "druid": {
+   "patchLevels": {
+    "7": {"th": 19, "hp": 2000, "healingPerSecond": 125, "healingPerPulse": 125, "healingPerSecondOnHeroes": 150, "healingPerPulseOnHeroes": 150, "derived": false}
+   },
+   "ipotesi": "Al livello 7 (TH19) la guarigione sulle truppe (125) era già esatta; quella sugli eroi era presa per proporzione (143.75), il wiki dà 150 ('Hero Healing: 150')."
+  },
+  "bowler": {
+   "patchLevels": {"11": {"th": 19, "hp": 1050, "dps": 180, "damagePerShot": 396, "derived": false}},
+   "ipotesi": "Livello 11 (TH19) confermato identico dal wiki."
+  },
+  "headhunter": {
+   "patchLevels": {
+    "5": {"th": 19, "hp": 560, "dps": 145, "damagePerShot": 87, "dpsOnHeroes": 580, "poisonMaxDps": 320, "poisonSpeedDecrease": 48, "poisonAttackRateDecrease": 70, "derived": false}
+   },
+   "ipotesi": "Al livello 5 (TH19) vita e danno diretto erano già esatti; danno sugli eroi (540->580), veleno massimo (300->320), rallentamento (46->48%) e riduzione cadenza (68->70%) erano tutti presi per proporzione e tutti leggermente sbagliati."
+  },
+  "thrower": {
+   "patchLevels": {"5": {"th": 19, "hp": 2800, "dps": 240, "damagePerShot": 600, "derived": false}},
+   "ipotesi": "Livello 5 (TH19) confermato identico dal wiki."
+  },
+  "meteor-golem": {
+   "patchLevels": {"4": {"th": 19, "hp": 20000, "dps": 630, "damagePerShot": 630, "derived": false}},
+   "ipotesi": "Livello 4 (TH19) confermato identico dal wiki."
+  },
+  "minion": {
+   "patchLevels": {"15": {"th": 19, "hp": 150, "dps": 100, "damagePerShot": 100, "derived": false}},
+   "ipotesi": "Livello 15 (TH19) confermato identico dal wiki."
+  },
+  "hog-rider": {
+   "patchLevels": {"16": {"th": 19, "hp": 2150, "dps": 275, "damagePerShot": 275, "derived": false}},
+   "ipotesi": "Livello 16 (TH19) confermato identico dal wiki."
+  },
+  "valkyrie": {
+   "patchLevels": {"13": {"th": 19, "hp": 3400, "dps": 272, "damagePerShot": 489.6, "derived": false}},
+   "ipotesi": "Livello 13 (TH19) confermato identico dal wiki."
+  },
+  "golem": {
+   "patchLevels": {"16": {"th": 19, "hp": 11800, "dps": 140, "damagePerShot": 336, "deathDamage": 1100, "golemitesSpawned": 4, "derived": false}},
+   "ipotesi": "Livello 16 (TH19) confermato identico dal wiki."
+  },
+  "witch": {
+   "patchLevels": {"9": {"th": 19, "hp": 750, "dps": 300, "damagePerShot": 210, "skeletonsPerSummon": 5, "maxSkeletons": 16, "skeletonLevel": 2, "derived": false}},
+   "ipotesi": "Livello 9 (TH19) confermato identico dal wiki."
+  },
+  "healer": {
+   "patchLevels": {
+    "12": {"th": 19, "healingPerSecondOnHeroes": 99, "healingPerPulseOnHeroes": 69.3, "derived": false}
+   },
+   "ipotesi": "Al livello 12 (TH19) la guarigione sugli eroi era presa per proporzione (90.15/63.1); il wiki dà 99/69.3. La guarigione a impulso sulle truppe normali (58.8) era già giusta. Da notare: la guarigione sugli eroi NON è una percentuale fissa di quella sulle truppe (ai primi livelli è più bassa, agli ultimi più alta), quindi non si può dedurre da una formula semplice."
+  }
+ },
+ "siege": {
+  "flame-flinger": {
+   "patchLevels": {
+    "6": {"th": 19, "hp": 2200, "damagePerSecond": 210, "dps": 210, "damagePerHit": 375, "damagePerShot": 375, "flameMaxDps": 145, "lifetime": 129.41, "derived": false}
+   },
+   "ipotesi": "Al livello 6 (TH19) vita e danno al secondo erano già esatti; danno al colpo (381.28->375), danno massimo di fuoco (130->145) e durata della pozza (123.52->129.41s) erano presi per proporzione e tutti un po' sbagliati."
+  }
+ },
+ "equipment": {
+  "flame-blower": {
+   "patchLevels": {"15": {"th": 12, "abilityDamage": 2250}},
+   "ipotesi": "Al livello 15 il danno dell'abilità era sbagliato (2700 invece di 2250, un valore isolato fuori sequenza: il livello 16 tornava correttamente a 2250). Tutti gli altri livelli erano già esatti."
+  },
+  "rocket-backpack": {
+   "patchLevels": {
+    "21": {"th": 14, "abilityDamage": 1875},
+    "22": {"th": 15, "abilityDamage": 1875},
+    "23": {"th": 15, "abilityDamage": 1875},
+    "27": {"th": 16, "abilityDamage": 2150}
+   },
+   "ipotesi": "Ai livelli 21-23 il danno dell'abilità era 1925 invece di 1875, e al livello 27 era 2200 invece di 2150. Tutti gli altri livelli (1-20, 24-26) erano già esatti."
+  },
+  "giant-arrow": {
+   "patchLevels": {
+    "9": {"th": 9, "projectileDamage": 1100},
+    "10": {"th": 10, "projectileDamage": 1100},
+    "11": {"th": 10, "projectileDamage": 1100},
+    "12": {"th": 10, "projectileDamage": 1200},
+    "13": {"th": 12, "projectileDamage": 1200},
+    "14": {"th": 12, "projectileDamage": 1200},
+    "15": {"th": 12, "projectileDamage": 1350},
+    "16": {"th": 14, "projectileDamage": 1350},
+    "17": {"th": 14, "projectileDamage": 1350},
+    "18": {"th": 14, "projectileDamage": 1500}
+   },
+   "ipotesi": "Dal livello 9 in su il danno del proiettile era sbagliato (saliva troppo in fretta: 1200,1500,1750,2000 invece di 1100,1200,1350,1500). I livelli 1-8 erano già esatti."
+  }
+ },
+ "heroes": {
+  "royal-champion": {
+   "patchLevels": {
+    "60": {"th": 19, "healthRecovery": 1600, "derived": false}
+   },
+   "ipotesi": "Al livello 60 (TH19) la vita recuperata era presa per proporzione (1500, fisso dal 56); il wiki dà 1600. Livelli 56-59 già esatti (1500)."
+  },
+  "minion-prince": {
+   "patchLevels": {
+    "100": {"th": 19, "healthRecovery": 1100, "derived": false}
+   },
+   "ipotesi": "Al livello 100 (TH19) la vita recuperata era presa per proporzione (1050, fisso dal 96); il wiki dà 1100. Livelli 96-99 già esatti (1050)."
+  },
+  "grand-warden": {
+   "patchLevels": {
+    "90": {"th": 19, "healthRecovery": 295, "derived": false}
+   },
+   "ipotesi": "Al livello 90 (TH19) la vita recuperata dall'Eterna era presa per proporzione (285, fisso dall'86); il wiki dà 295. Livelli 86-89 già esatti (285)."
+  },
+  "archer-queen": {
+   "patchLevels": {
+    "115": {"th": 19, "healthRecovery": 460, "derived": false}
+   },
+   "ipotesi": "Al livello 115 (TH19) la vita recuperata dalla Furia era presa per proporzione (445, fisso dal 111); il wiki dà 460. Livelli 111-114 già esatti (445)."
+  },
+  "barbarian-king": {
+   "patchLevels": {
+    "111": {"th": 19, "healthRecovery": 3250, "derived": false},
+    "112": {"th": 19, "healthRecovery": 3250, "derived": false},
+    "113": {"th": 19, "healthRecovery": 3250, "derived": false},
+    "114": {"th": 19, "healthRecovery": 3250, "derived": false},
+    "115": {"th": 19, "healthRecovery": 3400, "derived": false}
+   },
+   "ipotesi": "Ai livelli 111-115 (TH19, aggiunti il 16/11/2026) la vita recuperata dalla Furia era presa per proporzione dal livello 110 (3100 fisso); il wiki dà 3250 (111-114) poi 3400 (115). Vita, danno al secondo e danno al colpo ai livelli 111-115 erano invece già esatti."
+  },
+  "dragon-duke": {
+   "range": 0.3,
+   "ipotesi": "La schermata statistiche in gioco (riportata pari pari sul wiki) dice Range: 0.3 celle, sempre in mischia; il valore 1.25 che c'era prima veniva da un campo del repo di terzi che non corrisponde alla portata mostrata in gioco. La Furia solitaria (vedi engine/heroes.js) cambia solo danno e cadenza, non la portata: corretto, combattimento sempre corpo a corpo sia a sciame che da solo.",
+   "patchLevels": {
+    "30": {"th": 19, "healthRecovery": 5000, "derived": false}
+   }
+  }
+ },
+ "spells": {
+  "totem-spell": {
+   "patchLevels": {
+    "5": {"th": 19, "totemHitpoints": 14000, "derived": false}
+   },
+   "ipotesi": "Al livello 5 (aggiunto il 16/11/2026) la vita del totem era presa per proporzione (13000); il wiki dà 14000."
+  },
+  "poison-spell": {
+   "patchLevels": {
+    "13": {"th": 19, "speedDecrease": 53, "attackRateDecrease": 75, "derived": false}
+   },
+   "ipotesi": "Al livello 13 la riduzione di velocità (52->53%) e di cadenza d'attacco (74->75%) erano prese per proporzione; il wiki dà i valori corretti. Il danno massimo al secondo (400) era già giusto."
+  },
+  "lightning-spell": {
+   "patchLevels": {
+    "14": {"th": 19, "damage": 760, "derived": false}
+   },
+   "ipotesi": "Al livello 14 il danno (760) era preso per proporzione; confermato identico dal wiki, quindi non più 'derived'."
+  },
+  "healing-spell": {
+   "patchLevels": {
+    "13": {"th": 19, "totalHealing": 3485, "totalHealingOnHeroes": 1916.75, "derived": false}
+   },
+   "ipotesi": "Al livello 13 la guarigione totale e quella sugli eroi erano rimaste uguali al livello 12 (3075 e 1691.25) invece di scalare; il wiki dà 3485 e 1916.75. La guarigione a impulso (85) era già giusta."
+  },
+  "haste-spell": {
+   "patchLevels": {
+    "8": {"th": 19, "speedIncrease": 60, "derived": false}
+   },
+   "ipotesi": "Al livello 8 l'aumento di velocità era preso per proporzione (56, uguale al livello 7); il wiki dà 60. Durata (30s) e raggio (5 celle) già esatti."
+  }
+ },
+ "pets": {
+  "angry-jelly": {
+   "patchLevels": {
+    "15": {"th": 18, "brainwashDuration": 40, "derived": false}
+   },
+   "ipotesi": "Al livello 15 la durata del lavaggio del cervello era presa per proporzione (35s, fisso dall'11); il wiki dà 40s. Vita e danni ai livelli 11-15 già esatti."
+  }
+ },
+ "summons": {
+  "Druid_Tank": {
+   "patchLevels": {
+    "4": {"hp": 2300, "dps": 185, "damagePerShot": 185},
+    "5": {"hp": 2500, "dps": 205, "damagePerShot": 205},
+    "6": {"hp": 2750, "dps": 225, "damagePerShot": 225},
+    "7": {"hp": 3000, "dps": 245, "damagePerShot": 245}
+   },
+   "ipotesi": "L'orso del Druido aveva il livello 4 sbagliato (180/2200 invece di 185/2300) e mancavano del tutto i livelli 5-7 (il Druido ora arriva al livello 7/TH19): prima si prendeva per forza il livello 4 anche lì."
+  },
+  "ruin-knight": {
+   "patchLevels": {
+    "5": {"hp": 4100, "dps": 360, "damagePerShot": 360, "wall": {"dps": 1080, "damagePerShot": 1080}}
+   },
+   "ipotesi": "Mancava il livello 5 (usato dalla Strega delle rovine al suo livello massimo, TH19, corretto in questa stessa sessione): prima si prendeva per forza il livello 4."
+  },
+  "Yetimite": {
+   "patchLevels": {
+    "7": {"hp": 575, "dps": 90, "damagePerShot": 90},
+    "8": {"hp": 590, "dps": 92, "damagePerShot": 92},
+    "9": {"hp": 600, "dps": 94, "damagePerShot": 94}
+   },
+   "ipotesi": "Mancavano del tutto i livelli 7-9 (lo Yeti ora arriva al livello 9/TH19): prima si prendeva per forza il livello 6 anche lì."
+  },
+  "Golem Secondary": {
+   "patchLevels": {
+    "7": {"hp": 1400}, "8": {"hp": 1500}, "9": {"hp": 1580}, "10": {"hp": 1640}, "11": {"hp": 1700},
+    "14": {"dps": 20, "damagePerShot": 60, "deathDamage": 200, "hp": 1920},
+    "15": {"deathDamage": 210},
+    "16": {"dps": 28, "damagePerShot": 84, "deathDamage": 220, "hp": 2360}
+   },
+   "ipotesi": "La Golemita (pagina dedicata del wiki, sottopagina del Golem) aveva la vita sbagliata ai livelli 7-11 (presa troppo bassa), mancava del tutto il livello 14 e il livello 16 (il massimo, TH19), e il danno alla morte al livello 15 era sbagliato (190 invece di 210)."
+  },
+  "TrapSkeletonGround": {
+   "dataLevels": [
+    {"level": 1, "th": 1, "hp": 30, "dps": 25, "damagePerShot": 17.5},
+    {"level": 2, "th": 18, "hp": 45, "dps": 30, "damagePerShot": 21}
+   ],
+   "ipotesi": "Mancava il livello 2 (scheletro di livello 2, usato dalla trappola scheletrica dal TH18 in su): prima si prendeva per forza il livello 1 anche lì."
+  },
+  "TrapSkeletonAir": {
+   "range": 0.4,
+   "dataLevels": [
+    {"level": 1, "th": 1, "hp": 30, "dps": 25, "damagePerShot": 17.5},
+    {"level": 2, "th": 18, "hp": 45, "dps": 30, "damagePerShot": 21}
+   ],
+   "ipotesi": "Mancavano la portata (0,4 celle, mischia, come la versione a terra) e il livello 2."
+  }
+ },
+ "crafted": {
+  "hot-candle": {"secondDecay": [95, 99, 103, 107, 111, 115, 119, 123, 127, 132]},
+  "air-bombs": {
+   "stats": {"range": 11, "splashRadius": 1.5},
+   "modules": {
+    "Hitpoints": [600, 1000, 1500, 2000, 2600, 3200, 3800, 4400, 5200, 6000],
+    "Damage": [590, 620, 650, 680, 710, 740, 775, 820, 880, 950],
+    "Attack Cooldown": [3.4, 3.2, 3, 2.8, 2.6, 2.4, 2.2, 2, 1.8, 1.6]
+   },
+   "ipotesi": "Difesa creata rimossa dal gioco il 31/7/2026 (ultima fase di crafting in cui è esistita): i dati del repo di terzi erano fermi a PRIMA del bilanciamento del 26/5/2026 (portata 9 invece di 11, nessun raggio ad area impostato, cadenza di attacco sfalsata di un livello: es. livello 1 segnato 3.8s invece di 3.4s) e il modulo Danno era anch'esso sfalsato di un livello (mancava il livello 1 a 590, il resto scalato). Corretto dal wiki con i valori finali prima della rimozione."
+  },
+  "bomb-hive": {
+   "stats": {"attackSpeed": 1},
+   "ipotesi": "Cadenza (Attack Speed) 1s fissa, confermata dal wiki (era stimata 1,5s). ATTENZIONE meccanica: il wiki descrive l'Alveare come sempre attivo anche senza bersagli in portata, che spara bombe in linea retta solo nelle 4 direzioni diagonali della griglia, in un ciclo fisso (sud-est, poi sud-ovest, nord-ovest, nord-est, di nuovo sud-est), SENZA scegliere un bersaglio; il motore invece (vedi 'bomb-hive' in engine/crafted.js) sceglie un bersaglio con la logica normale delle difese e spara dritto verso di lui. Non toccato in questa sessione (richiederebbe riscrivere la meccanica, non solo i dati): documentato anche in RICERCA.md. Raggio di scoppio e larghezza del corridoio restano stimati, il wiki non li riporta."
+  },
+  "crusher-mortar": {
+   "stats": {"range": 9, "minRange": 2.5, "attackSpeed": 1.8},
+   "ipotesi": "Corretto dal wiki (30/11/2026): portata 9 (non 10), raggio morto 2.5 (non 3), cadenza 1.8s (non 4s, un errore grosso: sparava 2 volte più lento del vero). Il modulo 'Damage' del repo di terzi (195-240) è il danno al SECONDO, non al colpo (il wiki lo chiama 'Damage per Second' e riporta anche 'Damage per Hit' = danno al secondo × 1,8s = 351-432): il motore lo moltiplicava per 1 invece che per la cadenza, quindi ogni colpo (e ogni rimbalzo) faceva quasi la metà del danno vero. Aggiunto 'crusher-mortar' agli stimati che vengono moltiplicati per la cadenza (vedi engine/crafted.js). Rimbalzi 3 (non 2, dal testo del wiki: 'bounce up to three times'); la distanza fra un rimbalzo e l'altro resta stimata, il wiki non la dà."
+  },
+  "flame-spinner": {
+   "stats": {"range": 8, "attackSpeed": 0.25},
+   "ipotesi": "Corretto dal wiki (30/11/2026): portata 8 (non 6), cadenza ~0,25s (non 0,15s; il wiki stesso lo segna come 'circa', quindi non precisissimo nemmeno lì). Il wiki descrive anche una meccanica a raffiche non modellata nel motore: la girandola spara un numero di colpi a raffica ('Shots Per Burst', 19-28 a seconda del livello, già nel modulo 'Burst Fire' ma non usato da questa difesa) e poi si ferma 4 secondi ('Time Between Bursts') prima di ricominciare; nel motore invece gira e spara in continuazione senza mai fermarsi. Non corretto in questa sessione (richiederebbe gestire le pause, non solo i dati): documentato anche in RICERCA.md. Angolo di rotazione per colpo e larghezza del raggio restano stimati, il wiki non li riporta."
+  },
+  "hook-tower": {
+   "stats": {"range": 15, "minRange": 4},
+   "ipotesi": "Corretto dal wiki (30/11/2026): portata 4-15 celle (non 10 senza zona morta). Il danno diretto (1 per colpo, dal wiki) resta trascurato: l'arpione in pratica non fa danno, tira a sé e stordisce. Cadenza e tempo di stordimento erano già letti correttamente dai moduli per livello. Distanza di strappo (quanto si avvicina il bersaglio a ogni colpo) resta stimata, il wiki non la dà."
+  },
+  "lava-launcher": {
+   "stats": {"minRange": 6, "attackSpeed": 7, "splashRadius": 3},
+   "modules": {
+    "Hitpoints": [450, 800, 1200, 1600, 2100, 2600, 3100, 3600, 4200, 4900],
+    "Damage": [72, 75, 80, 85, 90, 95, 100, 105, 110, 115],
+    "Range": [11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 16]
+   },
+   "ipotesi": "I dati del repo di terzi (vita, danno, portata) erano fermi a PRIMA del bilanciamento del 26/5/2026 (e la vita anche a prima di quello del 27/3/2026): vita, danno al secondo e portata massima tutti sbagliati di uno scalino. Corretti dal wiki (30/11/2026) con i valori finali prima della rimozione (31/7/2026). Aggiunte anche: zona morta 6 celle (non modellata), cadenza 7s (non 2s, un errore grosso), raggio dell'esplosione d'impatto 3 celle. Il modulo 'Damage' è danno al SECONDO (come crusher-mortar e hero-hunter): aggiunto 'lava-launcher' agli stimati moltiplicati per la cadenza in engine/crafted.js, altrimenti il colpo diretto faceva 7 volte meno del vero (72 invece di 504 al livello 1). Raggio della pozza di lava (2.5 celle) e sua durata (20s) confermati dal wiki (erano stimati 1,5 e 5s); quota del danno diretto che finisce nella pozza resta una media stimata (il wiki dà il danno totale della pozza e quello a tick, non una formula)."
+  },
+  "light-beam": {
+   "stats": {"range": 15},
+   "modules": {
+    "Hitpoints": [600, 1200, 1800, 2400, 3000, 3600, 4200, 4800, 5400, 6000],
+    "Damage": [440, 480, 520, 560, 600, 640, 680, 720, 760, 800],
+    "Attack Cooldown": [1.9, 1.8, 1.7, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1]
+   },
+   "ipotesi": "Bug grosso: il modulo 'Damage' del repo di terzi (132-240) era il danno MINIMO (a portata massima, dal wiki 'Damage per Hit: 132-440' al livello 1 ecc.), non quello massimo (440-800, a bersaglio vicino). Il motore applica la dissolvenza con la distanza SOPRA al valore letto (vedi 'light-beam' in engine/crafted.js): prendendo già il minimo come base, il danno vicino al bersaglio era quasi 3,3 volte più basso del vero. Corretto usando il massimo (vicino) come base. Portata fissa 15 (non stimata 14, ora da stats). Dissolvenza ricavata esattamente dal rapporto minimo/massimo del wiki (132/440 = 0,3 = 1 - 0,7): 0,7 invece di 0,6 stimato, e costante per tutti i livelli."
+  },
+  "roaster": {
+   "stats": {"range": 10},
+   "modules": {
+    "Hitpoints": [960, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5200, 6000],
+    "Damage": [85, 90, 95, 100, 105, 110, 115, 120, 125, 135],
+    "Burst Fire": [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+   },
+   "ipotesi": "Dal wiki (30/11/2026): portata 10 (non 8); modulo Danno 85-135 (non 50-95, quasi la metà); Raffica 8-17 (non 6-15, scalato di 2). La cadenza resta stimata: anche il wiki segna il tempo fra un colpo e l'altro della raffica con un punto interrogativo (0,25?s)."
+  }
+ },
+ "traps": {
+  "SK": {
+   "patchLevels": {
+    "6": {"th": 19, "spawnedUnits": 6, "derived": false}
+   },
+   "ipotesi": "Al livello 6 (TH19) il numero di scheletri era preso per proporzione dal livello 5 (5, segnato 'derived'); il wiki dà 6."
+  },
+  "AB": {
+   "patchLevels": {
+    "14": {"th": 19, "damage": 450, "derived": false}
+   },
+   "ipotesi": "Al livello 14 (TH19) il danno (450) era preso per proporzione; confermato identico dal wiki, quindi non più 'derived'. Raggio innesco (4) e raggio danno (3) già corretti."
+  },
+  "SP": {
+   "patchLevels": {
+    "14": {"th": 19, "damage": 1500, "derived": false}
+   },
+   "ipotesi": "Al livello 14 (TH19) il danno (1500) era preso per proporzione; confermato identico dal wiki, quindi non più 'derived'. Capacità molla (18) già corretta."
+  }
+ },
+ "buildings": {
+  "RI": {
+   "patchLevels": {
+    "5": {"th": 19, "secondaryChainDamagePerShot": 246.4, "derived": false}
+   },
+   "ipotesi": "Al livello 5 (TH19) il danno in catena secondario era preso per proporzione dal livello 4 (230.72, segnato 'derived'); il wiki dà 246.4."
+  },
+  "MG": {
+   "patchLevels": {
+    "4": {"th": 19, "fastAttack": {"dps": 770, "damagePerShot": 184}, "derived": false}
+   },
+   "ipotesi": "Al livello 4 (TH19) la modalità rapida era presa per proporzione (782.82/187.88, segnato 'derived'); il wiki dà 770/184."
+  },
+  "SW": {
+   "modes": {
+    "normal": {"range": 8, "attackSpeed": 1.3, "damageType": "chain", "maxChainTargets": 15, "chainRange": 4}
+   },
+   "ipotesi": "Il raggio di salto della catena (chainRange) non era impostato, quindi usava il valore di riserva del motore (3); il wiki dice 'Chain Distance: 4 tiles'."
+  },
+  "MO": {
+   "modes": {
+    "normal": {"range": 11, "minRange": 4, "attackSpeed": 5, "damageType": "splash", "splashRadius": 1.5},
+    "gearedUpBurst": {"range": 11, "minRange": 4, "attackSpeed": 0.5, "shotsPerBurst": 3, "timeBetweenBursts": 3.5, "damageType": "splash", "splashRadius": 1.5, "availableFromLevel": 8}
+   },
+   "ipotesi": "Zona morta di 4 celle attorno al mortaio (dove non può colpire, dalla pagina del wiki: 'Range 4-11' e il testo lo conferma esplicitamente); prima non era modellata (minRange assente, quindi 0). Stessa zona morta applicata al modo potenziato: nessuna fonte dice che cambi col gearup."
+  }
+ }
+}

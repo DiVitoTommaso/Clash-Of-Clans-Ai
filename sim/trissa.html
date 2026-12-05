@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Trissa! — pianificatore d'attacco</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 2em; max-width: 900px; }
+  h1 { font-size: 1.3em; }
+  .riquadro { border: 1px solid #ccc; border-radius: 8px; padding: 1em; margin-bottom: 1.2em; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { padding: 0.25em 0.4em; text-align: left; }
+  input[type=text], input[type=number], select { padding: 0.2em; }
+  input[type=number] { width: 4.5em; }
+  button { padding: 0.4em 0.9em; cursor: pointer; }
+  #log { white-space: pre-wrap; font-family: monospace; font-size: 0.85em; max-height: 16em; overflow-y: auto;
+         background: #111; color: #9f9; padding: 0.6em; border-radius: 6px; }
+  #stato { font-weight: bold; }
+  .muto { color: #888; }
+  #anteprima { max-width: 260px; display: block; margin-top: 0.5em; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<h1>Trissa! — trova un piano d'attacco</h1>
+<p class="muto">Carica uno screenshot della base, descrivi l'esercito, premi "Trissa!". Cerca (col simulatore
+  stesso come giudice, nessuna rete allenata) il piano — settore e ondata per ogni gruppo di truppe — che
+  massimizza le probabilità di 3 stelle, nelle condizioni più dure (modificatore Esports, truppe quasi al
+  massimo livello, castello del clan ignoto quindi considerato vuoto). Gira tutto nel browser.</p>
+
+<div class="riquadro">
+  <h2 style="margin-top:0">1. Base</h2>
+  <input type="file" id="screenshot" accept="image/*">
+  <button id="rileva">Rileva base</button>
+  <span id="statoBase" class="muto"></span>
+  <img id="anteprima" style="display:none">
+</div>
+
+<div class="riquadro">
+  <h2 style="margin-top:0">2. Municipio</h2>
+  Attacco TH <input type="number" id="thAttacco" value="19" min="1" max="19">
+  Difesa TH <input type="number" id="thDifesa" value="19" min="1" max="19">
+</div>
+
+<div class="riquadro">
+  <h2 style="margin-top:0">3. Esercito</h2>
+  <table id="esercito">
+    <thead><tr><th>Tipo</th><th>Id (es. dragon, archer-queen, rage-spell)</th><th>Quanti</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <button id="aggiungi">+ aggiungi riga</button>
+</div>
+
+<div class="riquadro">
+  <h2 style="margin-top:0">4. Via</h2>
+  <button id="trissa">Trissa!</button>
+  <button id="ferma" disabled>Ferma</button>
+  <span id="stato" class="muto"></span>
+  <div id="log" style="margin-top:0.6em"></div>
+  <div id="risultato"></div>
+</div>
+
+<script src="/icons/icons.js"></script>
+<script src="/sim/db.js"></script>
+<script src="/sim/engine/core.js"></script>
+<script src="/sim/engine/path.js"></script>
+<script src="/sim/engine/units.js"></script>
+<script src="/sim/engine/defenses.js"></script>
+<script src="/sim/engine/spells.js"></script>
+<script src="/sim/engine/heroes.js"></script>
+<script src="/sim/engine/crafted.js"></script>
+<script src="/sim/engine/plan.js"></script>
+<script src="/sim/trissa.js"></script>
+<script>
+(function () {
+  'use strict';
+  let villaggio = null;
+  const statoBase = document.getElementById('statoBase'), anteprima = document.getElementById('anteprima');
+
+  document.getElementById('rileva').onclick = async () => {
+    const file = document.getElementById('screenshot').files[0];
+    if (!file) { statoBase.textContent = 'carica prima uno screenshot.'; return; }
+    anteprima.src = URL.createObjectURL(file); anteprima.style.display = 'block';
+    statoBase.textContent = 'riconoscimento in corso...';
+    try {
+      const r = await fetch('/detect?traps=0', {method: 'POST', body: file});
+      if (!r.ok) throw new Error(await r.text());
+      const result = await r.json();
+      if (!result.quad) { statoBase.textContent = 'non ha trovato una base riconoscibile in questa immagine.'; return; }
+      villaggio = {objects: result.objects.map(o => ({type: o.type, x: o.x, y: o.y, ...(o.variant ? {variant: o.variant} : {})}))};
+      statoBase.textContent = `trovati ${villaggio.objects.length} edifici (affidabilità ${(result.fit * 100).toFixed(0)}%).`;
+    } catch (e) { statoBase.textContent = 'errore: ' + e.message; }
+  };
+
+  function riga(tipo, id, conteggio) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><select class="tipo"><option value="truppa">truppa</option><option value="eroe">eroe</option>
+      <option value="incantesimo">incantesimo</option><option value="assedio">assedio</option></select></td>
+      <td><input type="text" class="id" list="elencoId"></td>
+      <td><input type="number" class="conteggio" value="1" min="1"></td>
+      <td><button class="togli" title="togli riga">✕</button></td>`;
+    tr.querySelector('.tipo').value = tipo || 'truppa';
+    tr.querySelector('.id').value = id || '';
+    tr.querySelector('.conteggio').value = conteggio || 1;
+    tr.querySelector('.togli').onclick = () => tr.remove();
+    document.querySelector('#esercito tbody').appendChild(tr);
+  }
+  document.getElementById('aggiungi').onclick = () => riga();
+  riga('truppa', 'dragon', 10); riga('truppa', 'baby-dragon', 10);
+  riga('eroe', 'archer-queen'); riga('eroe', 'barbarian-king');
+  riga('incantesimo', 'rage-spell', 2);
+
+  // datalist con gli id conosciuti, per non dover indovinare la scrittura esatta
+  const datalist = document.createElement('datalist'); datalist.id = 'elencoId';
+  const db = SIM_DB;
+  for (const sezione of [db.troops, db.heroes, db.spells, db.siege])
+    for (const id of Object.keys(sezione)) { const o = document.createElement('option'); o.value = id; datalist.appendChild(o); }
+  document.body.appendChild(datalist);
+
+  let fermaOra = false, pool = null;
+  document.getElementById('ferma').onclick = () => { fermaOra = true; };
+
+  document.getElementById('trissa').onclick = async () => {
+    if (!villaggio) { alert('rileva prima la base (passo 1).'); return; }
+    const righe = [...document.querySelectorAll('#esercito tbody tr')].map(tr => ({
+      tipo: tr.querySelector('.tipo').value, id: tr.querySelector('.id').value.trim(),
+      conteggio: tr.querySelector('.tipo').value === 'eroe' ? undefined : +tr.querySelector('.conteggio').value,
+    })).filter(r => r.id);
+    if (!righe.length) { alert('aggiungi almeno una truppa.'); return; }
+    const municipio = {attacco: +document.getElementById('thAttacco').value, difesa: +document.getElementById('thDifesa').value};
+    const log = document.getElementById('log'), stato = document.getElementById('stato'), risultato = document.getElementById('risultato');
+    log.textContent = ''; risultato.textContent = ''; fermaOra = false;
+    document.getElementById('trissa').disabled = true; document.getElementById('ferma').disabled = false;
+    stato.textContent = 'in corso... (' + (navigator.hardwareConcurrency || 4) + ' core)';
+    try {
+      const esito = await Trissa.cerca(villaggio, municipio, righe, {generations: 300},
+        (gen, top, best) => {
+          log.textContent += `generazione ${gen + 1}: migliore ${top.fit.toFixed(1)}% (tris ${(top.p3 * 100).toFixed(0)}%)  record ${best.fit.toFixed(1)}% (tris ${(best.p3 * 100).toFixed(0)}%)\n`;
+          log.scrollTop = log.scrollHeight;
+        },
+        () => fermaOra);
+      stato.textContent = fermaOra ? 'fermato.' : 'finito.';
+      risultato.innerHTML = `<p><b>${esito.fit.toFixed(1)}%</b> di distruzione media, tris in <b>${(esito.p3 * 100).toFixed(0)}%</b> delle 24 prove (sotto Esports).</p>` +
+        '<ul>' + esito.groups.map((g, i) => `<li>${g.tipo} ${g.id}${g.conteggio ? ' x' + g.conteggio : ''}: settore ${esito.plan[i].zone} (x${esito.zones[i].x.toFixed(1)}, y${esito.zones[i].y.toFixed(1)}), ondata ${esito.plan[i].wave}</li>`).join('') + '</ul>';
+    } catch (e) { stato.textContent = 'errore: ' + e.message; }
+    document.getElementById('trissa').disabled = false; document.getElementById('ferma').disabled = true;
+  };
+})();
+</script>
+</body>
+</html>

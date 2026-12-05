@@ -1,0 +1,33 @@
+# cache Python
+__pycache__/
+*.pyc
+
+# cartelle temute/generate dal sistema
+Thumbs.db
+.DS_Store
+
+# registrazioni di replay (sim/registra.py): locali, non vanno salvate
+registrazioni/
+
+# corpora grossi ma rigenerabili con ml/fetch_*.py, o schermate di debug caricate dal server:
+# per ritrainare basta rilanciarli, non serve portarseli dietro nel repository
+data/spr/
+data/cocvision/
+data/ck/
+data/hf/
+data/screens/
+data/th19_real/
+data/sites_th17/
+data/caricati/
+
+# connessione privata al PC con la GPU: ognuno la propria, vedi ml/pc.json.example
+ml/pc.json
+
+# backup locali di rollback creati da ml/aggiorna.py: la cronologia git serve gia' da backup
+ml/weights/*_precedente.pt
+
+# rapporti dei giri di training: locali, non servono nel repository pubblico
+risultati/
+
+# lavoro scratch non legato a questo progetto, finito per sbaglio in questa cartella
+_3d/

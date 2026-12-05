@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "coc-layout",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-E", "ml/serve.py", "8765"],
+      "port": 8765
+    },
+    {
+      "name": "coc-sim",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-E", "ml/serve.py", "8766"],
+      "port": 8766
+    }
+  ]
+}

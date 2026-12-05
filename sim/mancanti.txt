@@ -1,0 +1,11 @@
+troop super-yeti: nessun parametro nei file di gioco
+troop meteor-golem: nessun parametro nei file di gioco
+troop furnace: nessun parametro nei file di gioco
+troop ruin-witch: nessun parametro nei file di gioco
+troop ruin-knight: nessun parametro nei file di gioco
+siege sky-wagon: nessun parametro nei file di gioco
+siege troop-launcher: nessun parametro nei file di gioco
+hero dragon-duke: nessun parametro nei file di gioco
+pet greedy-raven: nessun parametro nei file di gioco
+pet sneezy: nessun parametro nei file di gioco
+evocato PhoenixEgg: assente nei file di gioco
